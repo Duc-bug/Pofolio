@@ -29,14 +29,19 @@ export default function App() {
             Nguyễn Thiện Đức
           </div>
           <div className="hidden md:flex items-center gap-8">
-            <a href="#about" className="font-medium text-primary border-b-2 border-primary px-1 py-1">About</a>
+            <a href="#about" className="font-medium text-primary border-b-2 border-primary px-1 py-1">Giới thiệu</a>
             <a href="#skills" className="font-medium text-on-surface-variant hover:text-primary transition-colors">Skills</a>
             <a href="#projects" className="font-medium text-on-surface-variant hover:text-primary transition-colors">Projects</a>
             <a href="#contact" className="font-medium text-on-surface-variant hover:text-primary transition-colors">Contact</a>
           </div>
-          <button className="bg-primary-container text-on-primary px-6 py-2 rounded-full font-semibold text-sm hover:opacity-90 transition-opacity active:scale-95">
+          <a
+            href="https://drive.google.com/file/d/1xFHWDQjRzWJWMbK-dKmNUIboHn3i95pr/view?usp=sharing"
+            target="_blank"
+            rel="noreferrer"
+            className="bg-primary-container text-on-primary px-6 py-2 rounded-full font-semibold text-sm hover:opacity-90 transition-opacity active:scale-95"
+          >
             Resume
-          </button>
+          </a>
         </div>
       </nav>
 
@@ -51,13 +56,13 @@ export default function App() {
             variants={fadeIn}
           >
             <span className="inline-block px-4 py-1.5 rounded-full bg-primary-fixed text-primary text-sm font-semibold tracking-wide uppercase">
-              Hi, I'm Nguyễn Thiện Đức
+              Hi, mình là Nguyễn Thiện Đức
             </span>
             <h1 className="text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight">
               Aspiring AI & <br/>Data Engineer
             </h1>
             <p className="text-lg text-on-surface-variant max-w-xl leading-relaxed">
-              I build intelligent systems, specialize in Computer Vision & Graph Neural Networks, and love solving complex data problems.
+              Mình xây dựng các hệ thống thông minh, chuyên về Computer Vision và Graph Neural Networks, đồng thời yêu thích giải quyết các bài toán dữ liệu phức tạp.
             </p>
             <div className="flex flex-wrap gap-4 pt-4">
               <a href="#projects" className="btn-primary flex items-center gap-2">
@@ -112,13 +117,13 @@ export default function App() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <h2 className="text-4xl font-bold tracking-tight">About Me</h2>
+              <h2 className="text-4xl font-bold tracking-tight">Giới thiệu bản thân</h2>
               <div className="space-y-4 text-on-surface-variant leading-relaxed">
                 <p>
-                  I am a dedicated student at Van Lang University with a profound passion for Artificial Intelligence, Machine Learning, and crafting intuitive user experiences.
+                  Mình là sinh viên tại Đại học Văn Lang, có niềm đam mê mạnh mẽ với Trí tuệ nhân tạo, Machine Learning và xây dựng trải nghiệm người dùng trực quan.
                 </p>
                 <p>
-                  My academic journey is driven by a curiosity to bridge the gap between complex algorithmic models and practical, real-world applications. I thrive in environments where data engineering meets creative problem solving.
+                  Hành trình học tập của mình được thúc đẩy bởi mong muốn kết nối các mô hình thuật toán phức tạp với những ứng dụng thực tiễn. Mình phát huy tốt nhất trong môi trường nơi kỹ thuật dữ liệu kết hợp cùng tư duy giải quyết vấn đề sáng tạo.
                 </p>
               </div>
             </motion.div>
@@ -261,18 +266,18 @@ export default function App() {
         {/* Contact Section */}
         <section className="section-padding max-w-2xl text-center space-y-12" id="contact">
           <div className="space-y-4">
-            <h2 className="text-4xl font-bold tracking-tight">Get In Touch</h2>
-            <p className="text-on-surface-variant">Interested in collaborating or have a question? Drop a message below.</p>
+            <h2 className="text-4xl font-bold tracking-tight">Contact Information</h2>
+            <p className="text-on-surface-variant">Nếu bạn muốn hợp tác hoặc có câu hỏi, hãy để lại lời nhắn bên dưới.</p>
           </div>
 
           <form className="text-left space-y-6">
             <div className="space-y-2">
               <label className="text-sm font-bold ml-1">Name</label>
-              <input type="text" placeholder="John Doe" className="input-field" />
+              <input type="text" placeholder="JDuc" className="input-field" />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-bold ml-1">Email</label>
-              <input type="email" placeholder="john@example.com" className="input-field" />
+              <input type="email" placeholder="JDuc@gmail.com" className="input-field" />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-bold ml-1">Message</label>
