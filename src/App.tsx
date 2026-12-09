@@ -1165,12 +1165,24 @@ export default function App() {
                 <p className="text-sm font-semibold text-muted pt-1">
                   {t.linksLabel}
                 </p>
-                <ul className="space-y-3 text-sm font-medium">
+                <ul className="space-y-2.5 text-sm font-medium">
                   <li>
                     <a
                       href={`mailto:${PROFILE.email}`}
-                      className="group inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+                      className="group inline-flex items-center gap-3 text-ink hover:text-pine hover:underline underline-offset-4"
                     >
+                      <span className="size-8 rounded-lg border border-rule bg-card inline-flex items-center justify-center shrink-0 group-hover:border-pine/50 transition-colors">
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="size-4"
+                          aria-hidden="true"
+                        >
+                          <path
+                            fill="#EA4335"
+                            d="M20 18h-2V9.25L12 13.75 6 9.25V18H4V6h1.2l6.8 5.1L18.8 6H20z"
+                          />
+                        </svg>
+                      </span>
                       <span>{PROFILE.email}</span>
                       <ArrowUpRight
                         className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -1183,8 +1195,17 @@ export default function App() {
                       href={PROFILE.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+                      className="group inline-flex items-center gap-3 text-ink hover:text-pine hover:underline underline-offset-4"
                     >
+                      <span className="size-8 rounded-lg border border-rule bg-card inline-flex items-center justify-center shrink-0 group-hover:border-pine/50 transition-colors">
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="size-4 fill-ink"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                        </svg>
+                      </span>
                       <span>GitHub (Duc-bug)</span>
                       <ArrowUpRight
                         className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -1197,8 +1218,20 @@ export default function App() {
                       href={PROFILE.linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+                      className="group inline-flex items-center gap-3 text-ink hover:text-pine hover:underline underline-offset-4"
                     >
+                      <span className="size-8 rounded-lg border border-rule bg-card inline-flex items-center justify-center shrink-0 group-hover:border-pine/50 transition-colors">
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="size-4"
+                          aria-hidden="true"
+                        >
+                          <path
+                            fill="#0A66C2"
+                            d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0Z"
+                          />
+                        </svg>
+                      </span>
                       <span>LinkedIn (thienduc07)</span>
                       <ArrowUpRight
                         className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -1211,8 +1244,20 @@ export default function App() {
                       href={PROFILE.facebookUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+                      className="group inline-flex items-center gap-3 text-ink hover:text-pine hover:underline underline-offset-4"
                     >
+                      <span className="size-8 rounded-lg border border-rule bg-card inline-flex items-center justify-center shrink-0 group-hover:border-pine/50 transition-colors">
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="size-4"
+                          aria-hidden="true"
+                        >
+                          <path
+                            fill="#1877F2"
+                            d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.69.24 2.69.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z"
+                          />
+                        </svg>
+                      </span>
                       <span>Facebook (RgB341)</span>
                       <ArrowUpRight
                         className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -1225,8 +1270,40 @@ export default function App() {
                       href={PROFILE.cvUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 text-pine hover:underline underline-offset-4"
+                      className="group inline-flex items-center gap-3 text-pine hover:underline underline-offset-4"
                     >
+                      <span className="size-8 rounded-lg border border-rule bg-card inline-flex items-center justify-center shrink-0 group-hover:border-pine/50 transition-colors">
+                        <svg
+                          viewBox="0 0 87.3 78"
+                          className="size-4"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z"
+                            fill="#0066da"
+                          />
+                          <path
+                            d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z"
+                            fill="#00ac47"
+                          />
+                          <path
+                            d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z"
+                            fill="#ea4335"
+                          />
+                          <path
+                            d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z"
+                            fill="#00832d"
+                          />
+                          <path
+                            d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z"
+                            fill="#2684fc"
+                          />
+                          <path
+                            d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z"
+                            fill="#ffba00"
+                          />
+                        </svg>
+                      </span>
                       <span>{t.cvLinkLabel}</span>
                       <ArrowUpRight
                         className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
