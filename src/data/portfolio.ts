@@ -467,13 +467,14 @@ export const UI_COPY = {
     supportingStackLabel: 'Công cụ & mở rộng',
     contactHeading: 'Liên hệ & trao đổi',
     contactIntro:
-      'Mình đang tìm kiếm cơ hội thực tập ở mảng AI Engineering hoặc Data Engineering, và luôn sẵn sàng trao đổi về các bài toán dữ liệu, thị giác máy tính hoặc sản phẩm web.',
+      'Nếu bạn đang tìm ứng viên thực tập AI / Data Engineering, cần trao đổi về cơ hội tuyển dụng hoặc hợp tác dự án, hãy để lại tin nhắn trực tiếp cho mình bên dưới.',
     formNameLabel: 'Họ tên',
     formNamePlaceholder: 'Nguyễn Văn A',
     formEmailLabel: 'Email',
     formEmailPlaceholder: 'name@company.com',
     formMessageLabel: 'Nội dung',
-    formMessagePlaceholder: 'Chia sẻ ngắn gọn về vị trí, dự án hoặc câu hỏi của bạn...',
+    formMessagePlaceholder:
+      'VD: Vị trí tuyển dụng, thông tin công ty, hợp tác dự án hoặc nội dung bạn muốn trao đổi...',
     formSubmit: 'Gửi tin nhắn',
     formSending: 'Đang gửi...',
     formSuccess: 'Tin nhắn đã được gửi. Mình sẽ phản hồi sớm qua email.',
@@ -523,13 +524,14 @@ export const UI_COPY = {
     supportingStackLabel: 'Tools & ecosystem',
     contactHeading: 'Get in touch',
     contactIntro:
-      'Currently looking for an AI Engineering or Data Engineering internship, and always open to conversations about computer vision, data pipelines, or web engineering.',
+      'If you are hiring for an AI or Data Engineering internship, or would like to discuss a role or project collaboration, leave me a message below.',
     formNameLabel: 'Name',
     formNamePlaceholder: 'Your name',
     formEmailLabel: 'Email',
     formEmailPlaceholder: 'you@company.com',
     formMessageLabel: 'Message',
-    formMessagePlaceholder: 'Briefly share the role, project, or question...',
+    formMessagePlaceholder:
+      "e.g. Role details, company info, project collaboration, or anything you'd like to discuss...",
     formSubmit: 'Send message',
     formSending: 'Sending...',
     formSuccess: 'Message sent. I will reply via email soon.',
