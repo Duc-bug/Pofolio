@@ -441,6 +441,7 @@ export const UI_COPY = {
     navProjects: 'Dự án',
     navBackground: 'Hồ sơ',
     navContact: 'Liên hệ',
+    headerCv: 'CV',
     ctaProjects: 'Xem dự án',
     ctaCv: 'Mở CV',
     copyEmail: 'Sao chép email',
@@ -475,6 +476,8 @@ export const UI_COPY = {
     linksLabel: 'Liên kết ngoài',
     cvLinkLabel: 'Xem CV (Google Drive)',
     avatarToggleHint: 'Nhấn để đổi bảng màu',
+    portraitModeLabel: 'Chân dung',
+    monogramModeLabel: 'Chữ Đ',
   },
   en: {
     pageTitle: 'Nguyễn Thiện Đức | AI & Data Engineering',
@@ -482,6 +485,7 @@ export const UI_COPY = {
     navProjects: 'Projects',
     navBackground: 'Background',
     navContact: 'Contact',
+    headerCv: 'CV',
     ctaProjects: 'Browse projects',
     ctaCv: 'Open CV',
     copyEmail: 'Copy email',
@@ -516,5 +520,7 @@ export const UI_COPY = {
     linksLabel: 'Profiles & resume',
     cvLinkLabel: 'Resume (Google Drive)',
     avatarToggleHint: 'Click to cycle specimen palette',
+    portraitModeLabel: 'Portrait',
+    monogramModeLabel: 'Monogram',
   },
 } as const;

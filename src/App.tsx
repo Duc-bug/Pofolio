@@ -195,7 +195,7 @@ export default function App() {
               {PROFILE.name}
             </a>
 
-            <div className="flex items-center gap-5 sm:gap-7">
+            <div className="flex items-center gap-3 sm:gap-6">
               <nav
                 aria-label="Primary"
                 className="hidden sm:flex items-center gap-6 text-sm font-medium text-muted"
@@ -226,6 +226,16 @@ export default function App() {
                   );
                 })}
               </nav>
+
+              <a
+                href={PROFILE.cvUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-lg border border-rule bg-card px-2.5 py-1 text-xs font-semibold text-ink hover:border-pine hover:text-pine transition-colors"
+              >
+                <span>{t.headerCv}</span>
+                <ArrowUpRight className="size-3" aria-hidden="true" />
+              </a>
 
               <div
                 role="group"
@@ -262,6 +272,25 @@ export default function App() {
               </div>
             </div>
           </div>
+
+          {/* Mobile quick section navigation */}
+          <nav
+            aria-label="Mobile"
+            className="flex sm:hidden items-center gap-5 border-t border-rule/70 px-5 py-2 text-xs font-medium text-muted"
+          >
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  className={isActive ? 'text-pine font-semibold' : 'hover:text-ink'}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
         </header>
 
         <main
@@ -284,6 +313,8 @@ export default function App() {
                   lang={lang}
                   location={PROFILE.location[lang]}
                   hint={t.avatarToggleHint}
+                  portraitLabel={t.portraitModeLabel}
+                  monogramLabel={t.monogramModeLabel}
                 />
               </motion.div>
 
