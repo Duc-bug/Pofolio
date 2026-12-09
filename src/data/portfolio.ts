@@ -58,10 +58,6 @@ export const PROFILE = {
     vi: 'Sinh viên Trí tuệ Nhân tạo & Kỹ thuật Dữ liệu',
     en: 'AI & Data Engineering Student',
   },
-  location: {
-    vi: 'Bình Thạnh, TP. Hồ Chí Minh',
-    en: 'Binh Thanh, Ho Chi Minh City',
-  },
   summary: {
     vi: 'Sinh viên ngành Công nghệ Thông tin (chuyên ngành Trí tuệ Nhân tạo) tại Đại học Văn Lang (2023–2027, GPA 3.2/4.0). Mình tập trung xây dựng mô hình thị giác máy tính, pipeline xử lý dữ liệu và ứng dụng web thực tế, hướng tới vị trí thực tập AI / Data Engineer và học lên Thạc sĩ.',
     en: 'Information Technology student specializing in Artificial Intelligence at Van Lang University (2023–2027, GPA 3.2/4.0). I build computer vision models, data pipelines, and practical web applications, aiming for an AI or Data Engineering internship and graduate study.',

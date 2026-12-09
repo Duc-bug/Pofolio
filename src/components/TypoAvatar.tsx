@@ -1,11 +1,7 @@
 import type { PointerEvent } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 
-interface TypoAvatarProps {
-  location: string;
-}
-
-export function TypoAvatar({ location }: TypoAvatarProps) {
+export function TypoAvatar() {
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -43,13 +39,6 @@ export function TypoAvatar({ location }: TypoAvatarProps) {
           height={1000}
           className="h-full w-full object-cover object-top"
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-ink/55 via-ink/15 to-transparent"
-        />
-        <div className="pointer-events-none absolute bottom-3.5 left-4 right-4 text-paper">
-          <p className="text-xs font-medium text-paper/95">{location}</p>
-        </div>
       </motion.div>
     </div>
   );

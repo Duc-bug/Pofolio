@@ -309,7 +309,7 @@ export default function App() {
                 transition={{ duration: 0.45, ease: EASE_OUT }}
                 className="md:col-span-5 flex justify-start"
               >
-                <TypoAvatar location={PROFILE.location[lang]} />
+                <TypoAvatar />
               </motion.div>
 
               <div className="md:col-span-7 space-y-6">
@@ -1034,9 +1034,8 @@ export default function App() {
         </main>
 
         <footer className="border-t border-rule py-8">
-          <div className="mx-auto flex max-w-[1060px] flex-col gap-2 px-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <div className="mx-auto flex max-w-[1060px] items-center justify-between px-5 text-sm text-muted sm:px-8">
             <p>© 2026 {PROFILE.name}</p>
-            <p>{PROFILE.location[lang]}</p>
           </div>
         </footer>
 
