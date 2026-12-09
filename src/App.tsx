@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   AnimatePresence,
   MotionConfig,
@@ -85,6 +85,16 @@ export default function App() {
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
     null
   );
+  const [contactName, setContactName] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [contactWebsite, setContactWebsite] = useState('');
+  const [formState, setFormState] = useState<
+    | { status: 'idle' }
+    | { status: 'sending' }
+    | { status: 'success' }
+    | { status: 'error'; message: string }
+  >({ status: 'idle' });
 
   const t = UI_COPY[lang];
 
@@ -145,6 +155,83 @@ export default function App() {
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
       window.location.href = `mailto:${PROFILE.email}`;
+    }
+  }
+
+  async function handleContactSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const name = contactName.trim();
+    const email = contactEmail.trim();
+    const message = contactMessage.trim();
+
+    if (name.length < 2 || name.length > 100) {
+      setFormState({ status: 'error', message: t.formErrName });
+      return;
+    }
+    if (email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFormState({ status: 'error', message: t.formErrEmail });
+      return;
+    }
+    if (message.length < 10 || message.length > 2500) {
+      setFormState({ status: 'error', message: t.formErrMessage });
+      return;
+    }
+
+    setFormState({ status: 'sending' });
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          website: contactWebsite,
+        }),
+      });
+
+      if (response.ok) {
+        setFormState({ status: 'success' });
+        setContactName('');
+        setContactEmail('');
+        setContactMessage('');
+        setContactWebsite('');
+        return;
+      }
+
+      const payload = (await response.json().catch(() => null)) as {
+        error?: string;
+        field?: string;
+      } | null;
+
+      if (response.status === 429 || payload?.error === 'RATE_LIMITED') {
+        setFormState({ status: 'error', message: t.formErrRateLimit });
+        return;
+      }
+      if (
+        response.status === 503 ||
+        payload?.error === 'EMAIL_NOT_CONFIGURED'
+      ) {
+        setFormState({ status: 'error', message: t.formErrNotConfigured });
+        return;
+      }
+      if (response.status === 400 && payload?.field === 'name') {
+        setFormState({ status: 'error', message: t.formErrName });
+        return;
+      }
+      if (response.status === 400 && payload?.field === 'email') {
+        setFormState({ status: 'error', message: t.formErrEmail });
+        return;
+      }
+      if (response.status === 400 && payload?.field === 'message') {
+        setFormState({ status: 'error', message: t.formErrMessage });
+        return;
+      }
+
+      setFormState({ status: 'error', message: t.formErrSendFailed });
+    } catch {
+      setFormState({ status: 'error', message: t.formErrSendFailed });
     }
   }
 
@@ -897,28 +984,150 @@ export default function App() {
             className="py-14 md:py-20"
           >
             <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
-              <div className="md:col-span-7 space-y-5 max-w-[56ch]">
-                <h2
-                  style={{ fontFamily: 'var(--font-display)' }}
-                  className="text-3xl font-bold tracking-tight text-ink sm:text-[2.2rem]"
-                >
-                  {t.contactHeading}
-                </h2>
-                <p className="text-base leading-relaxed text-muted">
-                  {t.contactIntro}
-                </p>
+              <div className="md:col-span-7 space-y-6 max-w-[58ch]">
+                <div className="space-y-3">
+                  <h2
+                    style={{ fontFamily: 'var(--font-display)' }}
+                    className="text-3xl font-bold tracking-tight text-ink sm:text-[2.2rem]"
+                  >
+                    {t.contactHeading}
+                  </h2>
+                  <p className="text-base leading-relaxed text-muted">
+                    {t.contactIntro}
+                  </p>
+                </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <form
+                  onSubmit={handleContactSubmit}
+                  noValidate
+                  className="rounded-2xl border border-rule bg-card p-5 sm:p-6 space-y-4"
+                >
+                  {/* Honeypot field for bot filtering */}
+                  <input
+                    type="text"
+                    name="website"
+                    value={contactWebsite}
+                    onChange={(e) => setContactWebsite(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="hidden"
+                  />
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="contact-name"
+                        className="block text-sm font-medium text-ink"
+                      >
+                        {t.formNameLabel}
+                      </label>
+                      <input
+                        id="contact-name"
+                        type="text"
+                        required
+                        maxLength={100}
+                        value={contactName}
+                        onChange={(e) => setContactName(e.target.value)}
+                        placeholder={t.formNamePlaceholder}
+                        className="w-full rounded-lg border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-pine focus:outline-none focus:ring-2 focus:ring-pine/20 transition-colors"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="contact-email"
+                        className="block text-sm font-medium text-ink"
+                      >
+                        {t.formEmailLabel}
+                      </label>
+                      <input
+                        id="contact-email"
+                        type="email"
+                        required
+                        maxLength={160}
+                        value={contactEmail}
+                        onChange={(e) => setContactEmail(e.target.value)}
+                        placeholder={t.formEmailPlaceholder}
+                        className="w-full rounded-lg border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-pine focus:outline-none focus:ring-2 focus:ring-pine/20 transition-colors"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-message"
+                      className="block text-sm font-medium text-ink"
+                    >
+                      {t.formMessageLabel}
+                    </label>
+                    <textarea
+                      id="contact-message"
+                      required
+                      rows={4}
+                      maxLength={2500}
+                      value={contactMessage}
+                      onChange={(e) => setContactMessage(e.target.value)}
+                      placeholder={t.formMessagePlaceholder}
+                      className="w-full resize-y rounded-lg border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-pine focus:outline-none focus:ring-2 focus:ring-pine/20 transition-colors"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-4 pt-1">
+                    <button
+                      type="submit"
+                      disabled={formState.status === 'sending'}
+                      className="inline-flex items-center justify-center rounded-lg bg-pine px-5 py-2.5 text-sm font-medium text-paper hover:bg-ink disabled:opacity-60 transition-colors cursor-pointer"
+                    >
+                      {formState.status === 'sending'
+                        ? t.formSending
+                        : t.formSubmit}
+                    </button>
+
+                    <AnimatePresence mode="wait">
+                      {formState.status === 'success' && (
+                        <motion.p
+                          key="form-success"
+                          role="status"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.18 }}
+                          className="text-sm font-medium text-pine"
+                        >
+                          {t.formSuccess}
+                        </motion.p>
+                      )}
+                      {formState.status === 'error' && (
+                        <motion.p
+                          key="form-error"
+                          role="alert"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.18 }}
+                          className="text-sm font-medium text-[#9B2C2C]"
+                        >
+                          {formState.message}
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </form>
+              </div>
+
+              <div className="md:col-span-5 space-y-5 md:pl-8 md:border-l md:border-rule">
+                <div className="flex flex-wrap items-center gap-3">
                   <a
                     href={`mailto:${PROFILE.email}`}
-                    className="inline-flex items-center justify-center rounded-lg bg-pine px-5 py-2.5 text-sm font-medium text-paper hover:bg-ink transition-colors"
+                    className="inline-flex items-center justify-center rounded-lg border border-rule bg-card px-4 py-2 text-sm font-medium text-ink hover:border-pine hover:text-pine transition-colors"
                   >
                     {t.sendEmail}
                   </a>
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className="inline-flex items-center gap-2 rounded-lg border border-rule bg-stone/75 px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-lg border border-rule bg-stone/75 px-4 py-2 text-sm font-medium text-ink hover:bg-stone transition-colors cursor-pointer"
                   >
                     <AnimatePresence mode="wait" initial={false}>
                       {copied ? (
@@ -952,10 +1161,8 @@ export default function App() {
                     </AnimatePresence>
                   </button>
                 </div>
-              </div>
 
-              <div className="md:col-span-5 space-y-4 md:pl-8 md:border-l md:border-rule">
-                <p className="text-sm font-semibold text-muted">
+                <p className="text-sm font-semibold text-muted pt-1">
                   {t.linksLabel}
                 </p>
                 <ul className="space-y-3 text-sm font-medium">
