@@ -7,13 +7,28 @@ export interface BilingualText {
   en: string;
 }
 
+export interface QuickFact {
+  label: BilingualText;
+  value: BilingualText;
+  detail: BilingualText;
+}
+
 export interface ProjectItem {
   id: string;
   title: BilingualText;
   year: string;
+  role?: BilingualText;
   category: ProjectCategory;
   summary: BilingualText;
+  problem?: BilingualText;
+  solution?: BilingualText;
+  outcome?: BilingualText;
   highlight?: BilingualText;
+  previewImage?: string;
+  architectureSpecs?: {
+    label: BilingualText;
+    value: string;
+  }[];
   stack: string[];
   repoUrl: string;
   liveUrl?: string;
@@ -33,7 +48,8 @@ export interface CertificateGroup {
 
 export interface SkillGroup {
   label: BilingualText;
-  items: string[];
+  core: string[];
+  supporting: string[];
 }
 
 export const PROFILE = {
@@ -57,6 +73,65 @@ export const PROFILE = {
   cvUrl: 'https://tinyurl.com/3bj8a92r',
 };
 
+export const QUICK_FACTS: QuickFact[] = [
+  {
+    label: {
+      vi: 'Trạng thái',
+      en: 'Availability',
+    },
+    value: {
+      vi: 'Sẵn sàng thực tập',
+      en: 'Open for internship',
+    },
+    detail: {
+      vi: 'AI & Data Engineering',
+      en: 'AI & Data Engineering',
+    },
+  },
+  {
+    label: {
+      vi: 'Học vấn',
+      en: 'Education',
+    },
+    value: {
+      vi: 'Đại học Văn Lang',
+      en: 'Van Lang University',
+    },
+    detail: {
+      vi: '2023–2027, GPA 3.2/4.0',
+      en: '2023–2027, GPA 3.2/4.0',
+    },
+  },
+  {
+    label: {
+      vi: 'Kết quả mô hình',
+      en: 'ML Benchmark',
+    },
+    value: {
+      vi: '88,17% Top-1',
+      en: '88.17% Top-1',
+    },
+    detail: {
+      vi: 'BioLens (3.570 loài)',
+      en: 'BioLens (3,570 species)',
+    },
+  },
+  {
+    label: {
+      vi: 'Triển khai thực tế',
+      en: 'Production',
+    },
+    value: {
+      vi: '3 sản phẩm live',
+      en: '3 live deployments',
+    },
+    detail: {
+      vi: 'VLU Lab, GoldSA, Signature',
+      en: 'VLU Lab, GoldSA, Signature',
+    },
+  },
+];
+
 export const FLAGSHIP_PROJECTS: ProjectItem[] = [
   {
     id: 'biolens',
@@ -65,15 +140,29 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       en: 'BioLens Vietnam',
     },
     year: '2026',
+    role: {
+      vi: 'Đồ án Học máy & Ứng dụng',
+      en: 'Machine Learning Capstone',
+    },
     category: 'ai-data',
     summary: {
-      vi: 'Hệ thống nhận diện qua ảnh và tra cứu 3.570 loài thực vật, nấm dược liệu Việt Nam trên bộ dữ liệu VietMediSpecies2026 (310.647 ảnh thực địa, chuẩn phân loại GBIF). Sử dụng BioCLIP 2 (ViT-L/14) kết hợp 2-view flip TTA và gom cụm độ tương đồng cosine để chống rò rỉ dữ liệu trùng góc.',
-      en: 'Image-based recognition and lookup system for 3,570 Vietnamese medicinal plant and fungi species on VietMediSpecies2026 (310,647 field images, GBIF taxonomy). Powered by BioCLIP 2 (ViT-L/14) with 2-view flip TTA and cosine-similarity clustering to prevent near-duplicate leakage.',
+      vi: 'Hệ thống nhận diện qua ảnh và tra cứu 3.570 loài thực vật, nấm dược liệu Việt Nam trên bộ dữ liệu VietMediSpecies2026.',
+      en: 'Image-based recognition and lookup system for 3,570 Vietnamese medicinal plant and fungi species on VietMediSpecies2026.',
     },
-    highlight: {
-      vi: 'Độ chính xác Top-1 đạt 88,17%',
-      en: '88.17% Top-1 accuracy',
+    problem: {
+      vi: 'Bộ dữ liệu 310.647 ảnh thực địa có gần 25% ảnh trùng góc chụp, dễ gây rò rỉ dữ liệu giữa tập huấn luyện và kiểm thử.',
+      en: 'The 310,647 field images contained nearly 25% near-duplicate angles, risking data leakage across train and evaluation splits.',
     },
+    solution: {
+      vi: 'Trích xuất đặc trưng 768 chiều bằng BioCLIP 2 (ViT-L/14), áp dụng 2-view flip TTA và gom cụm Union-Find với ngưỡng tương đồng cosine >= 0,95.',
+      en: 'Extracted 768-dim embeddings with BioCLIP 2 (ViT-L/14), 2-view flip TTA, and Union-Find clustering at cosine similarity >= 0.95.',
+    },
+    outcome: {
+      vi: 'Độ chính xác Top-1 đạt 88,17% trên 253.260 cụm độc lập, đảm bảo 0 cặp trùng nằm khác tập.',
+      en: 'Reached 88.17% Top-1 accuracy across 253,260 independent clusters with zero cross-split leakage.',
+    },
+    previewImage:
+      'https://raw.githubusercontent.com/Duc-bug/BioLens/main/docs/results/web_ui_preview.png',
     stack: ['Python', 'PyTorch', 'BioCLIP 2', 'Computer Vision'],
     repoUrl: 'https://github.com/Duc-bug/BioLens',
   },
@@ -84,15 +173,29 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       en: 'TrustLens VN',
     },
     year: '2026',
+    role: {
+      vi: 'Xây dựng Pipeline & Web App',
+      en: 'ML Pipeline & Web App',
+    },
     category: 'ai-data',
     summary: {
-      vi: 'Ứng dụng web hỗ trợ phát hiện bình luận seeding và tính lại điểm sao thực tế cho sản phẩm trên Shopee Việt Nam. Hệ thống rút trích 20 đặc trưng từ văn bản tiếng Việt, thời gian đăng và hành vi mua hàng để phân loại bằng mô hình TabPFN v2.',
-      en: 'Web tool for detecting seeding reviews and recalculating authentic product star ratings on Shopee Vietnam. Extracts 20 features from Vietnamese review text, timestamps, and purchasing behavior for classification with TabPFN v2.',
+      vi: 'Ứng dụng web lọc bình luận seeding và tính lại điểm đánh giá thực tế cho sản phẩm trên Shopee Việt Nam.',
+      en: 'Web tool for detecting seeding reviews and recalculating authentic product star ratings on Shopee Vietnam.',
     },
-    highlight: {
-      vi: '20 đặc trưng hành vi & văn bản tiếng Việt',
-      en: '20 Vietnamese text and behavioral features',
+    problem: {
+      vi: 'Điểm sao hiển thị thường bị nhiễu bởi đánh giá ảo, khó nhận biết bằng mắt thường và bị giới hạn trần API khi tải đánh giá.',
+      en: 'Displayed product ratings are skewed by synthetic seeding reviews and incomplete API pagination caps.',
     },
+    solution: {
+      vi: 'Bù tỷ lệ phân bố sao khi chạm ngưỡng API, rút trích 20 đặc trưng văn bản tiếng Việt, thời gian đăng và hành vi mua để phân loại bằng TabPFN v2.',
+      en: 'Compensated API star-distribution caps and extracted 20 Vietnamese text, timestamp, and purchase-behavior features classified with TabPFN v2.',
+    },
+    outcome: {
+      vi: 'Hoàn thiện giao diện web cùng tài liệu API Swagger (FastAPI) để kiểm tra link sản phẩm trực tiếp.',
+      en: 'Delivered an interactive web demo and FastAPI Swagger service for live product review auditing.',
+    },
+    previewImage:
+      'https://raw.githubusercontent.com/Duc-bug/Trustlens-VN-e-com/main/results/web_demo_ui.png',
     stack: ['Python', 'TabPFN v2', 'FastAPI', 'NLP'],
     repoUrl: 'https://github.com/Duc-bug/Trustlens-VN-e-com',
   },
@@ -103,15 +206,45 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       en: 'VLU Lab Attendance System',
     },
     year: '2026',
+    role: {
+      vi: 'Phát triển Full-stack & Triển khai',
+      en: 'Full-stack Development & Deployment',
+    },
     category: 'web-app',
     summary: {
-      vi: 'Hệ thống quản lý lịch trực và điểm danh ra/vào phòng LAB Khoa CNTT – Trường Đại học Văn Lang bằng mã vạch Code 128 và QR Code. Tích hợp chữ ký xác thực HMAC-SHA256, kiểm tra định vị GPS bán kính 300 m và xuất báo cáo Excel, email tự động.',
-      en: 'Lab duty scheduling and check-in/check-out system for the IT Faculty at Van Lang University using Code 128 barcodes and QR codes. Includes HMAC-SHA256 verification, 300m Haversine GPS validation, and automated Excel and email reporting.',
+      vi: 'Hệ thống quản lý lịch trực và điểm danh ra/vào phòng LAB Khoa CNTT, Trường Đại học Văn Lang.',
+      en: 'Lab duty scheduling and check-in/check-out system for the IT Faculty at Van Lang University.',
     },
-    highlight: {
-      vi: 'Đang vận hành bản production trên Vercel & Neon PostgreSQL',
-      en: 'Deployed on Vercel with Neon PostgreSQL',
+    problem: {
+      vi: 'Điểm danh phòng thực hành thủ công tốn thời gian, khó đối soát đúng vị trí trực và thiếu báo cáo tổng hợp nhanh.',
+      en: 'Manual lab attendance tracking was slow, lacked location verification, and required tedious spreadsheet reporting.',
     },
+    solution: {
+      vi: 'Hỗ trợ quét mã vạch Code 128 và QR Code kèm chữ ký xác thực HMAC-SHA256, định vị GPS Haversine bán kính 300 m và tự động xuất báo cáo Excel.',
+      en: 'Implemented Code 128 barcode & QR check-in signed with HMAC-SHA256, 300m Haversine GPS validation, and automated Excel exports.',
+    },
+    outcome: {
+      vi: 'Đang chạy ổn định trên môi trường production (Vercel + Neon Serverless PostgreSQL).',
+      en: 'Running live in production on Vercel backed by Neon Serverless PostgreSQL.',
+    },
+    architectureSpecs: [
+      {
+        label: { vi: 'Nhận diện mã', en: 'Code Engine' },
+        value: 'Barcode Code 128 + QR (jsbarcode / html5-qrcode)',
+      },
+      {
+        label: { vi: 'Xác thực & vị trí', en: 'Security & Geo' },
+        value: 'HMAC-SHA256 + GPS Haversine (300 m)',
+      },
+      {
+        label: { vi: 'Hạ tầng dữ liệu', en: 'Database & Mail' },
+        value: 'Prisma ORM + Neon PostgreSQL + Brevo API',
+      },
+      {
+        label: { vi: 'Báo cáo', en: 'Reporting' },
+        value: 'SheetJS (.xlsx) + PDF Parse',
+      },
+    ],
     stack: ['Next.js 14', 'TypeScript', 'Prisma', 'PostgreSQL'],
     repoUrl: 'https://github.com/Duc-bug/vlu-lab-attendance',
     liveUrl: 'https://vlu-lab-attendance.vercel.app',
@@ -128,8 +261,8 @@ export const OTHER_BUILDS: ProjectItem[] = [
     year: '2026',
     category: 'web-app',
     summary: {
-      vi: 'Tiện ích dọn dẹp và quản trị hệ thống Windows 10/11 theo tiêu chuẩn không phần mềm rác (~15 MB RAM), giao tiếp trực tiếp Win32 API.',
-      en: 'Lightweight Windows 10/11 system maintenance utility (~15 MB RAM footprint) built with direct Win32 API integration and zero bloatware.',
+      vi: 'Tiện ích dọn dẹp và quản trị hệ thống Windows 10/11 (~15 MB RAM), giao tiếp trực tiếp qua Win32 API.',
+      en: 'Lightweight Windows 10/11 system utility (~15 MB RAM footprint) built with direct Win32 API integration.',
     },
     stack: ['Rust', 'Tauri 2.0', 'Vue 3.5'],
     repoUrl: 'https://github.com/Duc-bug/My-pc-kit',
@@ -143,8 +276,8 @@ export const OTHER_BUILDS: ProjectItem[] = [
     year: '2026',
     category: 'web-app',
     summary: {
-      vi: 'Dashboard theo dõi giá vàng Việt Nam theo thời gian thực qua Supabase Realtime, biểu đồ tương tác Recharts và dự báo xu hướng.',
-      en: 'Real-time Vietnamese gold price dashboard powered by Supabase Realtime, interactive Recharts views, and trend forecasting.',
+      vi: 'Dashboard theo dõi giá vàng Việt Nam theo thời gian thực qua Supabase Realtime, biểu đồ Recharts và dự báo xu hướng.',
+      en: 'Real-time Vietnamese gold price dashboard powered by Supabase Realtime, Recharts, and trend forecasting.',
     },
     stack: ['React', 'Vite', 'Supabase', 'Tailwind CSS'],
     repoUrl: 'https://github.com/Duc-bug/Gold-Gold-Gold',
@@ -159,8 +292,8 @@ export const OTHER_BUILDS: ProjectItem[] = [
     year: '2026',
     category: 'ai-data',
     summary: {
-      vi: 'Dịch vụ FastAPI phát hiện người từ webcam/RTSP, gán ID liên tục bằng ByteTrack, đếm lượt vào/ra qua vạch ảo, truyền MJPEG và WebSocket.',
-      en: 'FastAPI service for webcam/RTSP person detection, persistent ByteTrack ID tracking, IN/OUT line counting, MJPEG streaming, and WebSocket telemetry.',
+      vi: 'Dịch vụ FastAPI phát hiện người từ webcam/RTSP, gán ID liên tục bằng ByteTrack, đếm lượt vào/ra, truyền MJPEG và WebSocket.',
+      en: 'FastAPI service for webcam/RTSP person detection, persistent ByteTrack ID tracking, IN/OUT counting, and WebSocket telemetry.',
     },
     stack: ['Python', 'FastAPI', 'YOLOv8 ONNX', 'OpenCV'],
     repoUrl: 'https://github.com/Duc-bug/People_tracking',
@@ -175,7 +308,7 @@ export const OTHER_BUILDS: ProjectItem[] = [
     category: 'ai-data',
     summary: {
       vi: 'Chatbot full-stack kết nối Amazon Bedrock Converse API, tách biệt khóa xác thực AWS IAM ở tầng backend Node.js/Express.',
-      en: 'Full-stack LLM chatbot powered by Amazon Bedrock Converse API with backend AWS IAM credential isolation in Node.js and Express.',
+      en: 'Full-stack LLM chatbot powered by Amazon Bedrock Converse API with backend AWS IAM credential isolation.',
     },
     stack: ['Node.js', 'Express', 'AWS Bedrock', 'JavaScript'],
     repoUrl: 'https://github.com/Duc-bug/aws-bedrock-chatbot',
@@ -189,8 +322,8 @@ export const OTHER_BUILDS: ProjectItem[] = [
     year: '2025',
     category: 'ai-data',
     summary: {
-      vi: 'Ứng dụng web cho phép đăng ký chữ ký mẫu, vẽ chữ ký trực tiếp và đối chiếu độ tương đồng bằng kỹ thuật xử lý ảnh.',
-      en: 'Web app for registering reference signatures, drawing live signatures, and measuring similarity using image processing.',
+      vi: 'Ứng dụng web cho phép đăng ký chữ ký mẫu, vẽ chữ ký trực tiếp và đối chiếu độ tương đồng bằng xử lý ảnh.',
+      en: 'Web app for registering reference signatures, drawing live signatures, and measuring similarity via image processing.',
     },
     stack: ['Python', 'Streamlit', 'Image Processing'],
     repoUrl: 'https://github.com/Duc-bug/DoanXLAS-Nhom23',
@@ -272,43 +405,25 @@ export const SKILL_GROUPS: SkillGroup[] = [
       vi: 'Trí tuệ Nhân tạo & Thị giác máy tính',
       en: 'AI & Computer Vision',
     },
-    items: [
-      'Python',
-      'PyTorch',
-      'YOLOv8',
-      'OpenCV',
-      'ONNX',
-      'BioCLIP 2',
-      'TabPFN',
-      'LangChain',
-      'AWS Bedrock',
-    ],
+    core: ['Python', 'PyTorch', 'YOLOv8', 'OpenCV'],
+    supporting: ['ONNX', 'BioCLIP 2', 'TabPFN', 'LangChain', 'AWS Bedrock'],
   },
   {
     label: {
       vi: 'Kỹ thuật Dữ liệu & Cơ sở dữ liệu',
       en: 'Data & Databases',
     },
-    items: [
-      'SQL',
-      'PostgreSQL',
-      'Supabase',
-      'Pandas',
-      'NumPy',
-      'ETL / Data Pipelines',
-    ],
+    core: ['SQL', 'PostgreSQL', 'Pandas', 'NumPy'],
+    supporting: ['Supabase', 'ETL / Data Pipelines'],
   },
   {
     label: {
       vi: 'Web, Hệ thống & Công cụ',
       en: 'Web, Systems & Tools',
     },
-    items: [
-      'TypeScript',
-      'Next.js',
-      'React',
+    core: ['TypeScript', 'Next.js', 'React', 'FastAPI'],
+    supporting: [
       'Vue',
-      'FastAPI',
       'Node.js',
       'Rust / Tauri',
       'Prisma',
@@ -332,26 +447,34 @@ export const UI_COPY = {
     copied: 'Đã sao chép',
     projectsHeading: 'Dự án đã thực hiện',
     projectsIntro:
-      'Một số hệ thống về thị giác máy tính, xử lý dữ liệu và web mình trực tiếp xây dựng.',
+      'Các hệ thống về thị giác máy tính, dữ liệu và ứng dụng web được trình bày theo bài toán, hướng xử lý và kết quả thực tế.',
     filterAll: 'Tất cả',
     filterAiData: 'AI & Dữ liệu',
     filterWebApp: 'Web & Ứng dụng',
     flagshipLabel: 'Dự án trọng tâm',
     otherLabel: 'Dự án & công cụ khác',
+    problemLabel: 'Bài toán',
+    solutionLabel: 'Kỹ thuật',
+    outcomeLabel: 'Kết quả',
+    expandPreview: 'Xem ảnh lớn',
+    closePreview: 'Đóng',
+    productionPanelLabel: 'Kiến trúc vận hành thực tế',
+    openLiveApp: 'Mở ứng dụng đang chạy',
     sourceCode: 'Mã nguồn',
     liveDemo: 'Bản chạy thử',
     backgroundHeading: 'Học vấn & nền tảng',
-    eduHeading: 'Học vấn',
-    activitiesHeading: 'Hoạt động',
+    timelineHeading: 'Hành trình & hoạt động',
     certificatesHeading: 'Chứng chỉ',
-    skillsHeading: 'Kỹ năng kỹ thuật',
+    skillsHeading: 'Năng lực kỹ thuật',
+    coreStackLabel: 'Nền tảng chính',
+    supportingStackLabel: 'Công cụ & mở rộng',
     contactHeading: 'Liên hệ & trao đổi',
     contactIntro:
       'Mình đang tìm kiếm cơ hội thực tập ở mảng AI Engineering hoặc Data Engineering, và luôn sẵn sàng trao đổi về các bài toán dữ liệu, thị giác máy tính hoặc sản phẩm web.',
     sendEmail: 'Gửi email trực tiếp',
     linksLabel: 'Liên kết ngoài',
     cvLinkLabel: 'Xem CV (Google Drive)',
-    avatarToggleHint: 'Nhấn để đổi tông màu bảng chữ',
+    avatarToggleHint: 'Nhấn để đổi bảng màu',
   },
   en: {
     pageTitle: 'Nguyễn Thiện Đức | AI & Data Engineering',
@@ -365,25 +488,33 @@ export const UI_COPY = {
     copied: 'Copied',
     projectsHeading: 'Selected work',
     projectsIntro:
-      'Systems across computer vision, data engineering, and web applications that I built from the ground up.',
+      'Computer vision, data engineering, and web systems structured around the problem, engineering approach, and measurable outcome.',
     filterAll: 'All',
     filterAiData: 'AI & Data',
     filterWebApp: 'Web & Apps',
     flagshipLabel: 'Flagship projects',
     otherLabel: 'Other builds',
+    problemLabel: 'Problem',
+    solutionLabel: 'Architecture',
+    outcomeLabel: 'Outcome',
+    expandPreview: 'Expand preview',
+    closePreview: 'Close',
+    productionPanelLabel: 'Production architecture',
+    openLiveApp: 'Open live deployment',
     sourceCode: 'Source',
     liveDemo: 'Live demo',
     backgroundHeading: 'Education & background',
-    eduHeading: 'Education',
-    activitiesHeading: 'Activities',
+    timelineHeading: 'Education & activities',
     certificatesHeading: 'Certificates',
     skillsHeading: 'Technical stack',
+    coreStackLabel: 'Core',
+    supportingStackLabel: 'Tools & ecosystem',
     contactHeading: 'Get in touch',
     contactIntro:
       'Currently looking for an AI Engineering or Data Engineering internship, and always open to conversations about computer vision, data pipelines, or web engineering.',
     sendEmail: 'Send email',
     linksLabel: 'Profiles & resume',
     cvLinkLabel: 'Resume (Google Drive)',
-    avatarToggleHint: 'Click to switch specimen palette',
+    avatarToggleHint: 'Click to cycle specimen palette',
   },
 } as const;

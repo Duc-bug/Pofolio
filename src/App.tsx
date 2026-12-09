@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Check, Copy } from 'lucide-react';
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useScroll,
+  useSpring,
+} from 'motion/react';
+import { ArrowUpRight, Check, Copy, Expand, X } from 'lucide-react';
 import { TypoAvatar } from './components/TypoAvatar';
 import {
   ACTIVITIES,
@@ -8,6 +15,7 @@ import {
   FLAGSHIP_PROJECTS,
   OTHER_BUILDS,
   PROFILE,
+  QUICK_FACTS,
   SKILL_GROUPS,
   UI_COPY,
   type Lang,
@@ -16,6 +24,10 @@ import {
 } from './data/portfolio';
 
 const STORAGE_KEY = 'portfolio_lang';
+const SECTION_IDS = ['projects', 'background', 'contact'] as const;
+type SectionId = (typeof SECTION_IDS)[number];
+
+const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 function getInitialLang(): Lang {
   if (typeof window === 'undefined') return 'vi';
@@ -38,20 +50,26 @@ function ProjectLinks({
         href={project.repoUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 text-pine hover:underline underline-offset-4"
+        className="group inline-flex items-center gap-1 text-pine hover:underline underline-offset-4"
       >
         <span>{sourceLabel}</span>
-        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        <ArrowUpRight
+          className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          aria-hidden="true"
+        />
       </a>
       {project.liveUrl && (
         <a
           href={project.liveUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-ink hover:text-pine hover:underline underline-offset-4"
+          className="group inline-flex items-center gap-1 text-ink hover:text-pine hover:underline underline-offset-4"
         >
           <span>{liveLabel}</span>
-          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          <ArrowUpRight
+            className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            aria-hidden="true"
+          />
         </a>
       )}
     </div>
@@ -62,8 +80,20 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(getInitialLang);
   const [filter, setFilter] = useState<ProjectFilter>('all');
   const [copied, setCopied] = useState(false);
+  const [activeSection, setActiveSection] = useState<SectionId | null>(null);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
+    null
+  );
 
   const t = UI_COPY[lang];
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -75,6 +105,39 @@ export default function App() {
     }
   }, [lang, t.pageTitle]);
 
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          const id = visible[0].target.id as SectionId;
+          if (SECTION_IDS.includes(id)) {
+            setActiveSection(id);
+          }
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.3, 0.6] }
+    );
+
+    for (const id of SECTION_IDS) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setLightbox(null);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightbox]);
+
   async function handleCopyEmail() {
     try {
       await navigator.clipboard.writeText(PROFILE.email);
@@ -84,6 +147,12 @@ export default function App() {
       window.location.href = `mailto:${PROFILE.email}`;
     }
   }
+
+  const navItems: { id: SectionId; label: string }[] = [
+    { id: 'projects', label: t.navProjects },
+    { id: 'background', label: t.navBackground },
+    { id: 'contact', label: t.navContact },
+  ];
 
   const filterOptions: { key: ProjectFilter; label: string }[] = [
     { key: 'all', label: t.filterAll },
@@ -99,540 +168,901 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-pine focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-paper"
-      >
-        {t.skipToContent}
-      </a>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-paper text-ink">
+        {/* Scroll Reading Progress Bar */}
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX, transformOrigin: '0%' }}
+          className="fixed top-0 left-0 right-0 z-50 h-[2px] bg-pine"
+        />
 
-      {/* Sticky Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-rule bg-paper/92 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
-          <a
-            href="#top"
-            style={{ fontFamily: 'var(--font-display)' }}
-            className="text-base font-bold tracking-tight text-ink hover:text-pine transition-colors"
-          >
-            {PROFILE.name}
-          </a>
-
-          <div className="flex items-center gap-5 sm:gap-7">
-            <nav
-              aria-label="Primary"
-              className="hidden sm:flex items-center gap-6 text-sm font-medium text-muted"
-            >
-              <a
-                href="#projects"
-                className="hover:text-ink transition-colors"
-              >
-                {t.navProjects}
-              </a>
-              <a
-                href="#background"
-                className="hover:text-ink transition-colors"
-              >
-                {t.navBackground}
-              </a>
-              <a
-                href="#contact"
-                className="hover:text-ink transition-colors"
-              >
-                {t.navContact}
-              </a>
-            </nav>
-
-            <div
-              role="group"
-              aria-label="Language"
-              className="inline-flex items-center rounded-lg border border-rule bg-stone p-0.5 text-xs font-semibold"
-            >
-              <button
-                type="button"
-                onClick={() => setLang('vi')}
-                aria-pressed={lang === 'vi'}
-                className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
-                  lang === 'vi'
-                    ? 'bg-pine text-paper'
-                    : 'text-muted hover:text-ink'
-                }`}
-              >
-                VI
-              </button>
-              <button
-                type="button"
-                onClick={() => setLang('en')}
-                aria-pressed={lang === 'en'}
-                className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
-                  lang === 'en'
-                    ? 'bg-pine text-paper'
-                    : 'text-muted hover:text-ink'
-                }`}
-              >
-                EN
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <main
-        id="main-content"
-        className="mx-auto max-w-[1040px] px-5 sm:px-8"
-      >
-        {/* Opening Hero */}
-        <section
-          id="top"
-          className="hero-settle grid grid-cols-1 items-center gap-10 border-b border-rule py-14 md:grid-cols-12 md:gap-12 md:py-20"
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-pine focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-paper"
         >
-          <div className="md:col-span-5 flex justify-start md:justify-start">
-            <TypoAvatar
-              lang={lang}
-              location={PROFILE.location[lang]}
-              hint={t.avatarToggleHint}
-            />
-          </div>
+          {t.skipToContent}
+        </a>
 
-          <div className="md:col-span-7 space-y-6">
-            <div className="space-y-2.5">
-              <p className="text-sm font-medium text-pine">
-                {PROFILE.role[lang]}
-              </p>
-              <h1
-                style={{ fontFamily: 'var(--font-display)' }}
-                className="text-4xl font-bold tracking-tight text-ink sm:text-5xl md:text-[3.35rem] md:leading-[1.08]"
-              >
-                {PROFILE.name}
-              </h1>
-            </div>
-
-            <p className="max-w-[60ch] text-base leading-relaxed text-muted sm:text-[1.0625rem]">
-              {PROFILE.summary[lang]}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <a
-                href="#projects"
-                className="inline-flex items-center justify-center rounded-lg bg-pine px-5 py-2.5 text-sm font-medium text-paper hover:bg-ink transition-colors"
-              >
-                {t.ctaProjects}
-              </a>
-              <a
-                href={PROFILE.cvUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rule bg-paper px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors"
-              >
-                <span>{t.ctaCv}</span>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </a>
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex items-center gap-2 rounded-lg border border-rule bg-stone/70 px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors cursor-pointer"
-              >
-                {copied ? (
-                  <>
-                    <Check
-                      className="size-3.5 text-pine"
-                      aria-hidden="true"
-                    />
-                    <span className="text-pine">{t.copied}</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy
-                      className="size-3.5 text-muted"
-                      aria-hidden="true"
-                    />
-                    <span>{PROFILE.email}</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Selected Projects */}
-        <section
-          id="projects"
-          className="border-b border-rule py-16 md:py-20 space-y-12"
-        >
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div className="space-y-2 max-w-[58ch]">
-              <h2
-                style={{ fontFamily: 'var(--font-display)' }}
-                className="text-3xl font-bold tracking-tight text-ink sm:text-[2.125rem]"
-              >
-                {t.projectsHeading}
-              </h2>
-              <p className="text-base text-muted">{t.projectsIntro}</p>
-            </div>
-
-            <div
-              role="group"
-              aria-label={t.projectsHeading}
-              className="inline-flex shrink-0 flex-wrap gap-2"
+        {/* Sticky Header */}
+        <header className="sticky top-0 z-40 border-b border-rule bg-paper/92 backdrop-blur-sm">
+          <div className="mx-auto flex max-w-[1060px] items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+            <a
+              href="#top"
+              style={{ fontFamily: 'var(--font-display)' }}
+              className="text-lg font-bold tracking-tight text-ink hover:text-pine transition-colors"
             >
-              {filterOptions.map((option) => {
-                const active = filter === option.key;
-                return (
-                  <button
-                    key={option.key}
-                    type="button"
-                    onClick={() => setFilter(option.key)}
-                    aria-pressed={active}
-                    className={`whitespace-nowrap rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-                      active
-                        ? 'border-pine bg-pine-soft text-pine'
-                        : 'border-rule bg-paper text-muted hover:text-ink hover:bg-stone/70'
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+              {PROFILE.name}
+            </a>
 
-          {/* Flagship rows */}
-          {visibleFlagship.length > 0 && (
-            <div className="space-y-4">
-              <p className="text-sm font-medium text-muted">
-                {t.flagshipLabel}
-              </p>
-              <div className="border-t border-rule">
-                {visibleFlagship.map((project) => (
-                  <article
-                    key={project.id}
-                    className="grid grid-cols-1 gap-6 border-b border-rule py-8 md:grid-cols-12 md:gap-8"
-                  >
-                    <div className="md:col-span-5 space-y-3">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <h3
-                          style={{ fontFamily: 'var(--font-display)' }}
-                          className="text-xl font-bold tracking-tight text-ink sm:text-2xl"
-                        >
-                          {project.title[lang]}
-                        </h3>
-                        <span className="shrink-0 text-sm tabular-nums text-muted">
-                          {project.year}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        {project.stack.map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-md border border-rule bg-stone/70 px-2.5 py-0.5 text-xs font-medium text-ink"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="pt-1">
-                        <ProjectLinks
-                          project={project}
-                          sourceLabel={t.sourceCode}
-                          liveLabel={t.liveDemo}
+            <div className="flex items-center gap-5 sm:gap-7">
+              <nav
+                aria-label="Primary"
+                className="hidden sm:flex items-center gap-6 text-sm font-medium text-muted"
+              >
+                {navItems.map((item) => {
+                  const isActive = activeSection === item.id;
+                  return (
+                    <a
+                      key={item.id}
+                      href={`#${item.id}`}
+                      className={`relative py-1 transition-colors ${
+                        isActive ? 'text-ink' : 'hover:text-ink'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {isActive && (
+                        <motion.span
+                          layoutId="activeNav"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 380,
+                            damping: 32,
+                          }}
+                          className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-pine"
                         />
-                      </div>
-                    </div>
-
-                    <div className="md:col-span-7 space-y-3 max-w-[64ch]">
-                      <p className="text-base leading-relaxed text-muted">
-                        {project.summary[lang]}
-                      </p>
-                      {project.highlight && (
-                        <p className="text-sm font-medium text-pine">
-                          {project.highlight[lang]}
-                        </p>
                       )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
+                    </a>
+                  );
+                })}
+              </nav>
 
-          {/* Other builds */}
-          {visibleOther.length > 0 && (
-            <div className="space-y-4 pt-2">
-              <p className="text-sm font-medium text-muted">
-                {t.otherLabel}
-              </p>
-              <div className="border-t border-rule">
-                {visibleOther.map((project) => (
-                  <article
-                    key={project.id}
-                    className="grid grid-cols-1 gap-4 border-b border-rule py-6 md:grid-cols-12 md:items-baseline md:gap-8"
-                  >
-                    <div className="md:col-span-4 space-y-1.5">
-                      <div className="flex items-baseline gap-3">
-                        <h3
-                          style={{ fontFamily: 'var(--font-display)' }}
-                          className="text-lg font-bold tracking-tight text-ink"
-                        >
-                          {project.title[lang]}
-                        </h3>
-                        <span className="text-xs tabular-nums text-muted">
-                          {project.year}
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted">
-                        {project.stack.join(', ')}
-                      </p>
-                    </div>
-
-                    <p className="md:col-span-5 text-sm leading-relaxed text-muted max-w-[60ch]">
-                      {project.summary[lang]}
-                    </p>
-
-                    <div className="md:col-span-3 md:flex md:justify-end">
-                      <ProjectLinks
-                        project={project}
-                        sourceLabel={t.sourceCode}
-                        liveLabel={t.liveDemo}
-                      />
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* Education, Activities, Certificates, Skills */}
-        <section
-          id="background"
-          className="border-b border-rule py-16 md:py-20 space-y-14"
-        >
-          <h2
-            style={{ fontFamily: 'var(--font-display)' }}
-            className="text-3xl font-bold tracking-tight text-ink sm:text-[2.125rem]"
-          >
-            {t.backgroundHeading}
-          </h2>
-
-          {/* Education */}
-          <div className="grid grid-cols-1 gap-4 border-t border-rule pt-8 md:grid-cols-12 md:gap-8">
-            <h3 className="md:col-span-4 text-sm font-semibold text-muted">
-              {t.eduHeading}
-            </h3>
-            <div className="md:col-span-8 space-y-2 max-w-[62ch]">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p
-                  style={{ fontFamily: 'var(--font-display)' }}
-                  className="text-xl font-bold text-ink"
-                >
-                  {EDUCATION.school[lang]}
-                </p>
-                <span className="text-sm tabular-nums text-muted">
-                  {EDUCATION.period}
-                </span>
-              </div>
-              <p className="text-base font-medium text-ink">
-                {EDUCATION.degree[lang]}
-              </p>
-              <p className="text-sm font-semibold text-pine">
-                {EDUCATION.gpa}
-              </p>
-              <p className="text-sm text-muted">{EDUCATION.coursework[lang]}</p>
-            </div>
-          </div>
-
-          {/* Activities */}
-          <div className="grid grid-cols-1 gap-4 border-t border-rule pt-8 md:grid-cols-12 md:gap-8">
-            <h3 className="md:col-span-4 text-sm font-semibold text-muted">
-              {t.activitiesHeading}
-            </h3>
-            <div className="md:col-span-8 space-y-6 max-w-[62ch]">
-              {ACTIVITIES.map((act) => (
-                <div key={act.title.en} className="space-y-1.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="text-base font-semibold text-ink">
-                      {act.title[lang]}
-                    </p>
-                    <span className="text-sm tabular-nums text-muted">
-                      {act.period}
-                    </span>
-                  </div>
-                  <p className="text-sm font-medium text-pine">
-                    {act.role[lang]}
-                  </p>
-                  <p className="text-sm leading-relaxed text-muted">
-                    {act.detail[lang]}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Certificates */}
-          <div className="grid grid-cols-1 gap-4 border-t border-rule pt-8 md:grid-cols-12 md:gap-8">
-            <h3 className="md:col-span-4 text-sm font-semibold text-muted">
-              {t.certificatesHeading}
-            </h3>
-            <div className="md:col-span-8 space-y-4 max-w-[62ch]">
-              {CERTIFICATES.map((group) => (
-                <div
-                  key={group.year}
-                  className="grid grid-cols-1 gap-1 sm:grid-cols-12 sm:gap-4"
-                >
-                  <span className="sm:col-span-2 text-sm font-medium tabular-nums text-muted">
-                    {group.year}
-                  </span>
-                  <ul className="sm:col-span-10 space-y-1 text-sm text-ink">
-                    {group.items.map((cert) => (
-                      <li key={cert}>{cert}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Skills */}
-          <div className="grid grid-cols-1 gap-6 border-t border-rule pt-8 md:grid-cols-12 md:gap-8">
-            <h3 className="md:col-span-4 text-sm font-semibold text-muted">
-              {t.skillsHeading}
-            </h3>
-            <div className="md:col-span-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
-              {SKILL_GROUPS.map((group) => (
-                <div key={group.label.en} className="space-y-2.5">
-                  <h4 className="text-sm font-semibold text-ink">
-                    {group.label[lang]}
-                  </h4>
-                  <ul className="space-y-1 text-sm text-muted">
-                    {group.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Contact */}
-        <section id="contact" className="py-16 md:py-20">
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
-            <div className="md:col-span-7 space-y-5 max-w-[56ch]">
-              <h2
-                style={{ fontFamily: 'var(--font-display)' }}
-                className="text-3xl font-bold tracking-tight text-ink sm:text-[2.125rem]"
+              <div
+                role="group"
+                aria-label="Language"
+                className="relative inline-flex items-center rounded-lg border border-rule bg-stone p-0.5 text-xs font-semibold"
               >
-                {t.contactHeading}
-              </h2>
-              <p className="text-base leading-relaxed text-muted">
-                {t.contactIntro}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a
-                  href={`mailto:${PROFILE.email}`}
-                  className="inline-flex items-center justify-center rounded-lg bg-pine px-5 py-2.5 text-sm font-medium text-paper hover:bg-ink transition-colors"
-                >
-                  {t.sendEmail}
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-2 rounded-lg border border-rule bg-stone/70 px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors cursor-pointer"
-                >
-                  {copied ? (
-                    <>
-                      <Check
-                        className="size-3.5 text-pine"
-                        aria-hidden="true"
-                      />
-                      <span className="text-pine">{t.copied}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy
-                        className="size-3.5 text-muted"
-                        aria-hidden="true"
-                      />
-                      <span>{t.copyEmail}</span>
-                    </>
-                  )}
-                </button>
+                {(['vi', 'en'] as const).map((code) => {
+                  const active = lang === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setLang(code)}
+                      aria-pressed={active}
+                      className={`relative z-10 rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                        active ? 'text-paper' : 'text-muted hover:text-ink'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="langPill"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 -z-10 rounded-md bg-pine"
+                        />
+                      )}
+                      {code === 'vi' ? 'VI' : 'EN'}
+                    </button>
+                  );
+                })}
               </div>
             </div>
+          </div>
+        </header>
 
-            <div className="md:col-span-5 space-y-4 md:pl-8 md:border-l md:border-rule">
-              <p className="text-sm font-semibold text-muted">
-                {t.linksLabel}
-              </p>
-              <ul className="space-y-3 text-sm font-medium">
-                <li>
-                  <a
-                    href={`mailto:${PROFILE.email}`}
-                    className="inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+        <main
+          id="main-content"
+          className="mx-auto max-w-[1060px] px-5 sm:px-8"
+        >
+          {/* Opening Hero + HR 6-Second Snapshot */}
+          <section
+            id="top"
+            className="border-b border-rule py-12 md:py-16 space-y-10"
+          >
+            <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-12">
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: EASE_OUT }}
+                className="md:col-span-5 flex justify-start"
+              >
+                <TypoAvatar
+                  lang={lang}
+                  location={PROFILE.location[lang]}
+                  hint={t.avatarToggleHint}
+                />
+              </motion.div>
+
+              <div className="md:col-span-7 space-y-6">
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.42, delay: 0.06, ease: EASE_OUT }}
+                  className="space-y-2.5"
+                >
+                  <p className="text-sm font-semibold text-pine">
+                    {PROFILE.role[lang]}
+                  </p>
+                  <h1
+                    style={{ fontFamily: 'var(--font-display)' }}
+                    className="text-4xl font-bold tracking-tight text-ink sm:text-5xl md:text-[3.4rem] md:leading-[1.08]"
                   >
-                    <span>{PROFILE.email}</span>
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                  </a>
-                </li>
-                <li>
+                    {PROFILE.name}
+                  </h1>
+                </motion.div>
+
+                <motion.p
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.42, delay: 0.12, ease: EASE_OUT }}
+                  className="max-w-[60ch] text-base leading-relaxed text-muted sm:text-[1.0625rem]"
+                >
+                  {PROFILE.summary[lang]}
+                </motion.p>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.42, delay: 0.18, ease: EASE_OUT }}
+                  className="flex flex-wrap items-center gap-3 pt-1"
+                >
                   <a
-                    href={PROFILE.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+                    href="#projects"
+                    className="inline-flex items-center justify-center rounded-lg bg-pine px-5 py-2.5 text-sm font-medium text-paper hover:bg-ink transition-colors"
                   >
-                    <span>GitHub (Duc-bug)</span>
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                    {t.ctaProjects}
                   </a>
-                </li>
-                <li>
-                  <a
-                    href={PROFILE.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
-                  >
-                    <span>LinkedIn (thienduc07)</span>
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={PROFILE.facebookUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
-                  >
-                    <span>Facebook (RgB341)</span>
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                  </a>
-                </li>
-                <li>
                   <a
                     href={PROFILE.cvUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-pine hover:underline underline-offset-4"
+                    className="group inline-flex items-center gap-1.5 rounded-lg border border-rule bg-card px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors"
                   >
-                    <span>{t.cvLinkLabel}</span>
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                    <span>{t.ctaCv}</span>
+                    <ArrowUpRight
+                      className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
                   </a>
-                </li>
-              </ul>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="inline-flex items-center gap-2 rounded-lg border border-rule bg-stone/75 px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors cursor-pointer"
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      {copied ? (
+                        <motion.span
+                          key="copied"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.16 }}
+                          className="inline-flex items-center gap-2 text-pine"
+                        >
+                          <Check className="size-3.5" aria-hidden="true" />
+                          <span>{t.copied}</span>
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="email"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.16 }}
+                          className="inline-flex items-center gap-2"
+                        >
+                          <Copy
+                            className="size-3.5 text-muted"
+                            aria-hidden="true"
+                          />
+                          <span>{PROFILE.email}</span>
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </button>
+                </motion.div>
+              </div>
             </div>
-          </div>
-        </section>
-      </main>
 
-      <footer className="border-t border-rule py-8">
-        <div className="mx-auto flex max-w-[1040px] flex-col gap-2 px-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>© 2026 {PROFILE.name}</p>
-          <p>{PROFILE.location[lang]}</p>
-        </div>
-      </footer>
-    </div>
+            {/* HR 6-Second Snapshot Bar */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.24, ease: EASE_OUT }}
+              className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+            >
+              {QUICK_FACTS.map((fact) => (
+                <div
+                  key={fact.label.en}
+                  className="rounded-xl border border-rule bg-card/85 px-4 py-3.5"
+                >
+                  <p className="text-xs font-medium text-muted">
+                    {fact.label[lang]}
+                  </p>
+                  <p
+                    style={{ fontFamily: 'var(--font-display)' }}
+                    className="mt-1 text-base font-bold text-ink sm:text-lg"
+                  >
+                    {fact.value[lang]}
+                  </p>
+                  <p className="mt-0.5 text-xs text-pine font-medium">
+                    {fact.detail[lang]}
+                  </p>
+                </div>
+              ))}
+            </motion.div>
+          </section>
+
+          {/* Selected Projects */}
+          <section
+            id="projects"
+            className="border-b border-rule py-14 md:py-20 space-y-12"
+          >
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <div className="space-y-2 max-w-[58ch]">
+                <h2
+                  style={{ fontFamily: 'var(--font-display)' }}
+                  className="text-3xl font-bold tracking-tight text-ink sm:text-[2.2rem]"
+                >
+                  {t.projectsHeading}
+                </h2>
+                <p className="text-base text-muted">{t.projectsIntro}</p>
+              </div>
+
+              <div
+                role="group"
+                aria-label={t.projectsHeading}
+                className="relative inline-flex shrink-0 flex-wrap gap-1.5 rounded-xl border border-rule bg-stone/70 p-1"
+              >
+                {filterOptions.map((option) => {
+                  const active = filter === option.key;
+                  return (
+                    <button
+                      key={option.key}
+                      type="button"
+                      onClick={() => setFilter(option.key)}
+                      aria-pressed={active}
+                      className={`relative z-10 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
+                        active ? 'text-pine' : 'text-muted hover:text-ink'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="projectFilterPill"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 400,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 -z-10 rounded-lg border border-pine/30 bg-card"
+                        />
+                      )}
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Flagship Projects */}
+            {visibleFlagship.length > 0 && (
+              <div className="space-y-5">
+                <p className="text-sm font-semibold text-muted">
+                  {t.flagshipLabel}
+                </p>
+
+                <div className="space-y-6">
+                  <AnimatePresence mode="popLayout">
+                    {visibleFlagship.map((project) => {
+                      const hasPreview =
+                        Boolean(project.previewImage) &&
+                        !failedImages[project.id];
+
+                      return (
+                        <motion.article
+                          key={project.id}
+                          layout
+                          initial={{ opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.98 }}
+                          transition={{ duration: 0.28, ease: EASE_OUT }}
+                          className="rounded-2xl border border-rule bg-card p-6 sm:p-8 space-y-6"
+                        >
+                          {/* Top metadata row */}
+                          <div className="flex flex-col gap-4 border-b border-rule pb-5 md:flex-row md:items-start md:justify-between">
+                            <div className="space-y-2">
+                              <div className="flex flex-wrap items-baseline gap-3">
+                                <h3
+                                  style={{ fontFamily: 'var(--font-display)' }}
+                                  className="text-2xl font-bold tracking-tight text-ink sm:text-[1.65rem]"
+                                >
+                                  {project.title[lang]}
+                                </h3>
+                                <span className="text-sm tabular-nums text-muted">
+                                  {project.year}
+                                </span>
+                                {project.role && (
+                                  <span className="text-sm font-medium text-pine">
+                                    {project.role[lang]}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="max-w-[66ch] text-sm sm:text-base text-muted">
+                                {project.summary[lang]}
+                              </p>
+                            </div>
+
+                            <div className="shrink-0 pt-0.5">
+                              <ProjectLinks
+                                project={project}
+                                sourceLabel={t.sourceCode}
+                                liveLabel={t.liveDemo}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Body: Problem / Architecture / Outcome + Real Preview */}
+                          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+                            <div className="lg:col-span-7 space-y-4">
+                              <dl className="space-y-3 text-sm leading-relaxed">
+                                {project.problem && (
+                                  <div className="grid grid-cols-1 gap-1 sm:grid-cols-12 sm:gap-3">
+                                    <dt className="sm:col-span-3 font-semibold text-ink">
+                                      {t.problemLabel}
+                                    </dt>
+                                    <dd className="sm:col-span-9 text-muted">
+                                      {project.problem[lang]}
+                                    </dd>
+                                  </div>
+                                )}
+                                {project.solution && (
+                                  <div className="grid grid-cols-1 gap-1 sm:grid-cols-12 sm:gap-3">
+                                    <dt className="sm:col-span-3 font-semibold text-ink">
+                                      {t.solutionLabel}
+                                    </dt>
+                                    <dd className="sm:col-span-9 text-muted">
+                                      {project.solution[lang]}
+                                    </dd>
+                                  </div>
+                                )}
+                                {project.outcome && (
+                                  <div className="grid grid-cols-1 gap-1 sm:grid-cols-12 sm:gap-3">
+                                    <dt className="sm:col-span-3 font-semibold text-pine">
+                                      {t.outcomeLabel}
+                                    </dt>
+                                    <dd className="sm:col-span-9 font-medium text-ink">
+                                      {project.outcome[lang]}
+                                    </dd>
+                                  </div>
+                                )}
+                              </dl>
+
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                {project.stack.map((tech) => (
+                                  <span
+                                    key={tech}
+                                    className="rounded-md border border-rule bg-stone/75 px-2.5 py-0.5 text-xs font-medium text-ink"
+                                  >
+                                    {tech}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Right Column: Real GitHub UI Preview or Production Architecture Panel */}
+                            <div className="lg:col-span-5">
+                              {hasPreview && project.previewImage ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setLightbox({
+                                      src: project.previewImage!,
+                                      alt: project.title[lang],
+                                    })
+                                  }
+                                  aria-label={`${t.expandPreview}: ${project.title[lang]}`}
+                                  className="group relative block w-full overflow-hidden rounded-xl border border-rule bg-stone/60 text-left cursor-pointer"
+                                >
+                                  <img
+                                    src={project.previewImage}
+                                    alt={project.title[lang]}
+                                    loading="lazy"
+                                    onError={() =>
+                                      setFailedImages((prev) => ({
+                                        ...prev,
+                                        [project.id]: true,
+                                      }))
+                                    }
+                                    className="aspect-[16/10] w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                                  />
+                                  <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 rounded-lg border border-rule bg-card/92 px-2.5 py-1 text-xs font-medium text-ink backdrop-blur-xs">
+                                    <Expand
+                                      className="size-3"
+                                      aria-hidden="true"
+                                    />
+                                    <span>{t.expandPreview}</span>
+                                  </span>
+                                </button>
+                              ) : project.architectureSpecs ? (
+                                <div className="rounded-xl border border-rule bg-stone/55 p-4 space-y-3">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <p className="text-xs font-semibold text-pine">
+                                      {t.productionPanelLabel}
+                                    </p>
+                                    {project.liveUrl && (
+                                      <a
+                                        href={project.liveUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="group inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-pine hover:underline underline-offset-4"
+                                      >
+                                        <span>{t.openLiveApp}</span>
+                                        <ArrowUpRight
+                                          className="size-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                          aria-hidden="true"
+                                        />
+                                      </a>
+                                    )}
+                                  </div>
+                                  <dl className="space-y-2 text-xs">
+                                    {project.architectureSpecs.map((spec) => (
+                                      <div
+                                        key={spec.label.en}
+                                        className="border-t border-rule/80 pt-2"
+                                      >
+                                        <dt className="font-semibold text-ink">
+                                          {spec.label[lang]}
+                                        </dt>
+                                        <dd className="text-muted mt-0.5">
+                                          {spec.value}
+                                        </dd>
+                                      </div>
+                                    ))}
+                                  </dl>
+                                </div>
+                              ) : null}
+                            </div>
+                          </div>
+                        </motion.article>
+                      );
+                    })}
+                  </AnimatePresence>
+                </div>
+              </div>
+            )}
+
+            {/* Other Builds */}
+            {visibleOther.length > 0 && (
+              <div className="space-y-4 pt-2">
+                <p className="text-sm font-semibold text-muted">
+                  {t.otherLabel}
+                </p>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <AnimatePresence mode="popLayout">
+                    {visibleOther.map((project) => (
+                      <motion.article
+                        key={project.id}
+                        layout
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.98 }}
+                        transition={{ duration: 0.24, ease: EASE_OUT }}
+                        className="flex flex-col justify-between gap-4 rounded-xl border border-rule bg-card/85 p-5 hover:border-pine/45 transition-colors"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-baseline justify-between gap-3">
+                            <h3
+                              style={{ fontFamily: 'var(--font-display)' }}
+                              className="text-lg font-bold tracking-tight text-ink"
+                            >
+                              {project.title[lang]}
+                            </h3>
+                            <span className="shrink-0 text-xs tabular-nums text-muted">
+                              {project.year}
+                            </span>
+                          </div>
+                          <p className="text-sm leading-relaxed text-muted">
+                            {project.summary[lang]}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule/80 pt-3">
+                          <p className="text-xs font-medium text-muted">
+                            {project.stack.join(', ')}
+                          </p>
+                          <ProjectLinks
+                            project={project}
+                            sourceLabel={t.sourceCode}
+                            liveLabel={t.liveDemo}
+                          />
+                        </div>
+                      </motion.article>
+                    ))}
+                  </AnimatePresence>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* Education, Activities, Certificates, Skills */}
+          <motion.section
+            id="background"
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.38, ease: EASE_OUT }}
+            className="border-b border-rule py-14 md:py-20 space-y-12"
+          >
+            <h2
+              style={{ fontFamily: 'var(--font-display)' }}
+              className="text-3xl font-bold tracking-tight text-ink sm:text-[2.2rem]"
+            >
+              {t.backgroundHeading}
+            </h2>
+
+            {/* Chronological Timeline: Education + Activities */}
+            <div className="grid grid-cols-1 gap-6 border-t border-rule pt-8 md:grid-cols-12 md:gap-8">
+              <h3 className="md:col-span-4 text-sm font-semibold text-muted">
+                {t.timelineHeading}
+              </h3>
+
+              <div className="md:col-span-8">
+                <ol className="relative border-l border-rule pl-6 space-y-8">
+                  {/* Education item */}
+                  <li className="relative">
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[29px] top-1.5 size-2.5 rounded-full bg-pine ring-4 ring-paper"
+                    />
+                    <div className="space-y-1.5 max-w-[62ch]">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <p
+                          style={{ fontFamily: 'var(--font-display)' }}
+                          className="text-xl font-bold text-ink"
+                        >
+                          {EDUCATION.school[lang]}
+                        </p>
+                        <span className="text-sm tabular-nums text-muted">
+                          {EDUCATION.period}
+                        </span>
+                      </div>
+                      <p className="text-base font-medium text-ink">
+                        {EDUCATION.degree[lang]}
+                      </p>
+                      <p className="text-sm font-semibold text-pine">
+                        {EDUCATION.gpa}
+                      </p>
+                      <p className="text-sm text-muted">
+                        {EDUCATION.coursework[lang]}
+                      </p>
+                    </div>
+                  </li>
+
+                  {/* Activities */}
+                  {ACTIVITIES.map((act) => (
+                    <li key={act.title.en} className="relative">
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-[29px] top-1.5 size-2.5 rounded-full border-2 border-pine bg-paper ring-4 ring-paper"
+                      />
+                      <div className="space-y-1.5 max-w-[62ch]">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <p className="text-base font-semibold text-ink">
+                            {act.title[lang]}
+                          </p>
+                          <span className="text-sm tabular-nums text-muted">
+                            {act.period}
+                          </span>
+                        </div>
+                        <p className="text-sm font-medium text-pine">
+                          {act.role[lang]}
+                        </p>
+                        <p className="text-sm leading-relaxed text-muted">
+                          {act.detail[lang]}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+
+            {/* Technical Stack: Core vs Supporting */}
+            <div className="grid grid-cols-1 gap-6 border-t border-rule pt-8 md:grid-cols-12 md:gap-8">
+              <div className="md:col-span-4 space-y-2">
+                <h3 className="text-sm font-semibold text-muted">
+                  {t.skillsHeading}
+                </h3>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="size-2.5 rounded-sm bg-pine-soft border border-pine/30"
+                    />
+                    <span>{t.coreStackLabel}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="size-2.5 rounded-sm bg-stone border border-rule"
+                    />
+                    <span>{t.supportingStackLabel}</span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="md:col-span-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {SKILL_GROUPS.map((group) => (
+                  <div
+                    key={group.label.en}
+                    className="rounded-xl border border-rule bg-card/85 p-4 space-y-3"
+                  >
+                    <h4 className="text-sm font-semibold text-ink">
+                      {group.label[lang]}
+                    </h4>
+                    <div className="flex flex-wrap gap-1.5">
+                      {group.core.map((item) => (
+                        <span
+                          key={item}
+                          className="rounded-md border border-pine/30 bg-pine-soft px-2 py-0.5 text-xs font-medium text-pine"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                      {group.supporting.map((item) => (
+                        <span
+                          key={item}
+                          className="rounded-md border border-rule bg-stone/75 px-2 py-0.5 text-xs text-muted"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Certificates */}
+            <div className="grid grid-cols-1 gap-4 border-t border-rule pt-8 md:grid-cols-12 md:gap-8">
+              <h3 className="md:col-span-4 text-sm font-semibold text-muted">
+                {t.certificatesHeading}
+              </h3>
+              <div className="md:col-span-8 space-y-3 max-w-[62ch]">
+                {CERTIFICATES.map((group) => (
+                  <div
+                    key={group.year}
+                    className="grid grid-cols-1 gap-1.5 rounded-xl border border-rule bg-card/70 px-4 py-3 sm:grid-cols-12 sm:gap-4"
+                  >
+                    <span className="sm:col-span-2 text-sm font-semibold tabular-nums text-pine">
+                      {group.year}
+                    </span>
+                    <ul className="sm:col-span-10 space-y-1 text-sm text-ink">
+                      {group.items.map((cert) => (
+                        <li key={cert}>{cert}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.section>
+
+          {/* Contact */}
+          <motion.section
+            id="contact"
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.38, ease: EASE_OUT }}
+            className="py-14 md:py-20"
+          >
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
+              <div className="md:col-span-7 space-y-5 max-w-[56ch]">
+                <h2
+                  style={{ fontFamily: 'var(--font-display)' }}
+                  className="text-3xl font-bold tracking-tight text-ink sm:text-[2.2rem]"
+                >
+                  {t.contactHeading}
+                </h2>
+                <p className="text-base leading-relaxed text-muted">
+                  {t.contactIntro}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="inline-flex items-center justify-center rounded-lg bg-pine px-5 py-2.5 text-sm font-medium text-paper hover:bg-ink transition-colors"
+                  >
+                    {t.sendEmail}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="inline-flex items-center gap-2 rounded-lg border border-rule bg-stone/75 px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors cursor-pointer"
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      {copied ? (
+                        <motion.span
+                          key="copied-footer"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.16 }}
+                          className="inline-flex items-center gap-2 text-pine"
+                        >
+                          <Check className="size-3.5" aria-hidden="true" />
+                          <span>{t.copied}</span>
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="copy-footer"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.16 }}
+                          className="inline-flex items-center gap-2"
+                        >
+                          <Copy
+                            className="size-3.5 text-muted"
+                            aria-hidden="true"
+                          />
+                          <span>{t.copyEmail}</span>
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </button>
+                </div>
+              </div>
+
+              <div className="md:col-span-5 space-y-4 md:pl-8 md:border-l md:border-rule">
+                <p className="text-sm font-semibold text-muted">
+                  {t.linksLabel}
+                </p>
+                <ul className="space-y-3 text-sm font-medium">
+                  <li>
+                    <a
+                      href={`mailto:${PROFILE.email}`}
+                      className="group inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+                    >
+                      <span>{PROFILE.email}</span>
+                      <ArrowUpRight
+                        className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={PROFILE.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+                    >
+                      <span>GitHub (Duc-bug)</span>
+                      <ArrowUpRight
+                        className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={PROFILE.linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+                    >
+                      <span>LinkedIn (thienduc07)</span>
+                      <ArrowUpRight
+                        className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={PROFILE.facebookUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+                    >
+                      <span>Facebook (RgB341)</span>
+                      <ArrowUpRight
+                        className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={PROFILE.cvUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-1.5 text-pine hover:underline underline-offset-4"
+                    >
+                      <span>{t.cvLinkLabel}</span>
+                      <ArrowUpRight
+                        className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </motion.section>
+        </main>
+
+        <footer className="border-t border-rule py-8">
+          <div className="mx-auto flex max-w-[1060px] flex-col gap-2 px-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <p>© 2026 {PROFILE.name}</p>
+            <p>{PROFILE.location[lang]}</p>
+          </div>
+        </footer>
+
+        {/* Project Preview Lightbox */}
+        <AnimatePresence>
+          {lightbox && (
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={lightbox.alt}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setLightbox(null)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-ink/75 p-4 backdrop-blur-xs"
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                transition={{ duration: 0.22, ease: EASE_OUT }}
+                onClick={(e) => e.stopPropagation()}
+                className="relative w-full max-w-4xl overflow-hidden rounded-2xl border border-rule bg-card"
+              >
+                <div className="flex items-center justify-between border-b border-rule px-4 py-3">
+                  <p className="text-sm font-semibold text-ink">
+                    {lightbox.alt}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setLightbox(null)}
+                    aria-label={t.closePreview}
+                    className="inline-flex items-center gap-1 rounded-lg border border-rule px-2.5 py-1 text-xs font-medium text-ink hover:bg-stone transition-colors cursor-pointer"
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                    <span>{t.closePreview}</span>
+                  </button>
+                </div>
+                <div className="max-h-[80vh] overflow-auto bg-stone/40 p-3">
+                  <img
+                    src={lightbox.src}
+                    alt={lightbox.alt}
+                    className="mx-auto h-auto max-w-full rounded-lg"
+                  />
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   );
 }

@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Bricolage Grotesque", "Be Vietnam Pro", system-ui, sans-serif;
+  --font-display: "Source Serif 4", Georgia, serif;
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
 
   --color-paper: #F7F8F6;
   --color-stone: #ECEFE9;
+  --color-card: #FFFFFF;
   --color-ink: #13201E;
   --color-muted: #4A5956;
   --color-pine: #1B5E4A;
@@ -40,33 +41,8 @@
   }
 }
 
-@keyframes settleIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hero-settle {
-  animation: settleIn 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .hero-settle {
-    animation: none;
-  }
-
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
   }
 }
