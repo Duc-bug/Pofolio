@@ -1,320 +1,636 @@
-import { motion } from "motion/react";
-import { 
-  Github, 
-  Linkedin, 
-  Twitter, 
-  Mail, 
-  BrainCircuit, 
-  Database, 
-  Layers, 
-  ChevronRight,
-  ExternalLink,
-  Code2,
-  Twitch
-} from "lucide-react";
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Check, Copy } from 'lucide-react';
+import { TypoAvatar } from './components/TypoAvatar';
+import {
+  ACTIVITIES,
+  CERTIFICATES,
+  EDUCATION,
+  FLAGSHIP_PROJECTS,
+  OTHER_BUILDS,
+  PROFILE,
+  SKILL_GROUPS,
+  UI_COPY,
+  type Lang,
+  type ProjectFilter,
+  type ProjectItem,
+} from './data/portfolio';
 
-const fadeIn = {
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6 }
-};
+const STORAGE_KEY = 'portfolio_lang';
+
+function getInitialLang(): Lang {
+  if (typeof window === 'undefined') return 'vi';
+  const saved = window.localStorage.getItem(STORAGE_KEY);
+  return saved === 'en' ? 'en' : 'vi';
+}
+
+function ProjectLinks({
+  project,
+  sourceLabel,
+  liveLabel,
+}: {
+  project: ProjectItem;
+  sourceLabel: string;
+  liveLabel: string;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
+      <a
+        href={project.repoUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-pine hover:underline underline-offset-4"
+      >
+        <span>{sourceLabel}</span>
+        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+      </a>
+      {project.liveUrl && (
+        <a
+          href={project.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-ink hover:text-pine hover:underline underline-offset-4"
+        >
+          <span>{liveLabel}</span>
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </a>
+      )}
+    </div>
+  );
+}
 
 export default function App() {
+  const [lang, setLang] = useState<Lang>(getInitialLang);
+  const [filter, setFilter] = useState<ProjectFilter>('all');
+  const [copied, setCopied] = useState(false);
+
+  const t = UI_COPY[lang];
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, lang);
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, [lang, t.pageTitle]);
+
+  async function handleCopyEmail() {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${PROFILE.email}`;
+    }
+  }
+
+  const filterOptions: { key: ProjectFilter; label: string }[] = [
+    { key: 'all', label: t.filterAll },
+    { key: 'ai-data', label: t.filterAiData },
+    { key: 'web-app', label: t.filterWebApp },
+  ];
+
+  const visibleFlagship = FLAGSHIP_PROJECTS.filter(
+    (p) => filter === 'all' || p.category === filter
+  );
+  const visibleOther = OTHER_BUILDS.filter(
+    (p) => filter === 'all' || p.category === filter
+  );
+
   return (
-    <div className="min-h-screen">
-      {/* Navigation */}
-      <nav className="glass-nav">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="text-xl font-bold tracking-tight text-on-surface">
-            Nguyễn Thiện Đức
-          </div>
-          <div className="hidden md:flex items-center gap-8">
-            <a href="#about" className="font-medium text-primary border-b-2 border-primary px-1 py-1">Giới thiệu</a>
-            <a href="#skills" className="font-medium text-on-surface-variant hover:text-primary transition-colors">Skills</a>
-            <a href="#projects" className="font-medium text-on-surface-variant hover:text-primary transition-colors">Projects</a>
-            <a href="#contact" className="font-medium text-on-surface-variant hover:text-primary transition-colors">Contact</a>
-          </div>
+    <div className="min-h-screen bg-paper text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-pine focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-paper"
+      >
+        {t.skipToContent}
+      </a>
+
+      {/* Sticky Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-rule bg-paper/92 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           <a
-            href="https://drive.google.com/file/d/1xFHWDQjRzWJWMbK-dKmNUIboHn3i95pr/view?usp=sharing"
-            target="_blank"
-            rel="noreferrer"
-            className="bg-primary-container text-on-primary px-6 py-2 rounded-full font-semibold text-sm hover:opacity-90 transition-opacity active:scale-95"
+            href="#top"
+            style={{ fontFamily: 'var(--font-display)' }}
+            className="text-base font-bold tracking-tight text-ink hover:text-pine transition-colors"
           >
-            Resume
+            {PROFILE.name}
           </a>
+
+          <div className="flex items-center gap-5 sm:gap-7">
+            <nav
+              aria-label="Primary"
+              className="hidden sm:flex items-center gap-6 text-sm font-medium text-muted"
+            >
+              <a
+                href="#projects"
+                className="hover:text-ink transition-colors"
+              >
+                {t.navProjects}
+              </a>
+              <a
+                href="#background"
+                className="hover:text-ink transition-colors"
+              >
+                {t.navBackground}
+              </a>
+              <a
+                href="#contact"
+                className="hover:text-ink transition-colors"
+              >
+                {t.navContact}
+              </a>
+            </nav>
+
+            <div
+              role="group"
+              aria-label="Language"
+              className="inline-flex items-center rounded-lg border border-rule bg-stone p-0.5 text-xs font-semibold"
+            >
+              <button
+                type="button"
+                onClick={() => setLang('vi')}
+                aria-pressed={lang === 'vi'}
+                className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                  lang === 'vi'
+                    ? 'bg-pine text-paper'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                VI
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                aria-pressed={lang === 'en'}
+                className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                  lang === 'en'
+                    ? 'bg-pine text-paper'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                EN
+              </button>
+            </div>
+          </div>
         </div>
-      </nav>
+      </header>
 
-      <main>
-        {/* Hero Section */}
-        <section className="section-padding pt-40 md:pt-48 flex flex-col md:flex-row items-center justify-between gap-12" id="hero">
-          <motion.div 
-            className="flex-1 space-y-6"
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            variants={fadeIn}
-          >
-            <span className="inline-block px-4 py-1.5 rounded-full bg-primary-fixed text-primary text-sm font-semibold tracking-wide uppercase">
-              Hi, mình là Nguyễn Thiện Đức
-            </span>
-            <h1 className="text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight">
-              Aspiring AI & <br/>Data Engineer
-            </h1>
-            <p className="text-lg text-on-surface-variant max-w-xl leading-relaxed">
-              Mình xây dựng các hệ thống thông minh, chuyên về Computer Vision và Graph Neural Networks, đồng thời yêu thích giải quyết các bài toán dữ liệu phức tạp.
+      <main
+        id="main-content"
+        className="mx-auto max-w-[1040px] px-5 sm:px-8"
+      >
+        {/* Opening Hero */}
+        <section
+          id="top"
+          className="hero-settle grid grid-cols-1 items-center gap-10 border-b border-rule py-14 md:grid-cols-12 md:gap-12 md:py-20"
+        >
+          <div className="md:col-span-5 flex justify-start md:justify-start">
+            <TypoAvatar
+              lang={lang}
+              location={PROFILE.location[lang]}
+              hint={t.avatarToggleHint}
+            />
+          </div>
+
+          <div className="md:col-span-7 space-y-6">
+            <div className="space-y-2.5">
+              <p className="text-sm font-medium text-pine">
+                {PROFILE.role[lang]}
+              </p>
+              <h1
+                style={{ fontFamily: 'var(--font-display)' }}
+                className="text-4xl font-bold tracking-tight text-ink sm:text-5xl md:text-[3.35rem] md:leading-[1.08]"
+              >
+                {PROFILE.name}
+              </h1>
+            </div>
+
+            <p className="max-w-[60ch] text-base leading-relaxed text-muted sm:text-[1.0625rem]">
+              {PROFILE.summary[lang]}
             </p>
-            <div className="flex flex-wrap gap-4 pt-4">
-              <a href="#projects" className="btn-primary flex items-center gap-2">
-                View Projects
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href="#projects"
+                className="inline-flex items-center justify-center rounded-lg bg-pine px-5 py-2.5 text-sm font-medium text-paper hover:bg-ink transition-colors"
+              >
+                {t.ctaProjects}
               </a>
-              <a href="#contact" className="btn-outline flex items-center gap-2">
-                Contact Me
+              <a
+                href={PROFILE.cvUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rule bg-paper px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors"
+              >
+                <span>{t.ctaCv}</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </a>
-            </div>
-          </motion.div>
-          
-          <motion.div 
-            className="flex-1 w-full flex justify-end"
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-          >
-            <div className="relative w-full max-w-md aspect-square rounded-[2.5rem] bg-surface-container-high p-4 overflow-hidden group">
-              <img 
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvJjRvAdZ1S2Aaf8dsq_VqkU3lSokZ0Kao-T-cJGxBDD06awjGfRyFJx1EMSysQ3KFEeVIyDjjNrfGW99jSrWfqx3ct2DKH-Ye_I82PlRWIX3MkbiJIHLz_OJF-sQWR7eCzvjsTfzMecH9dp5q6Pj0rIxDupHkoQBzKGeBqWzfEwkhrsaXW4rQWaUXi1kmsdV9WGn6lsstTLd-QnWWU3pO4XrKp0FLc_Gx9hKhFol2IwLHTZYCaFwk0kdT_PzJylceFKDwM3hlkUi0" 
-                alt="AI Data Streams Visualization"
-                className="w-full h-full object-cover rounded-3xl shadow-xl transition-transform duration-700 group-hover:scale-110"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-          </motion.div>
-        </section>
-
-        {/* About Section */}
-        <section className="bg-white" id="about">
-          <div className="section-padding flex flex-col md:flex-row items-center gap-16">
-            <motion.div 
-              className="flex-1 w-full"
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <img 
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYJXOBnTkfTn4A0aTas6R9RFpRNjyGxfhMABUz5-k648IVhTnpEN8uves5Fr8FlrgDW7gnY_sDMDxyWK8Y6lqwF0rVixp9FXtJrr3RrJhbHF-8PDISURvnGvZaipfRhnSQ6mQmZKiWRRSGUQNegLCjnT8CMiQC8hNQ0LCI81JT585JuXxkp2h29_9eekKehZVy_Dq23-uaqZxV9hPmFGJhv82_6tYCeK2nlfM1khT4UG-IL0IUKm8z_6W-gyxMZzl7__eN08FYZDJx" 
-                alt="Workspace"
-                className="w-full h-auto object-cover rounded-[2rem] shadow-2xl border border-surface-container-high"
-                referrerPolicy="no-referrer"
-              />
-            </motion.div>
-            
-            <motion.div 
-              className="flex-1 space-y-6"
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <h2 className="text-4xl font-bold tracking-tight">Giới thiệu bản thân</h2>
-              <div className="space-y-4 text-on-surface-variant leading-relaxed">
-                <p>
-                  Mình là sinh viên tại Đại học Văn Lang, có niềm đam mê mạnh mẽ với Trí tuệ nhân tạo, Machine Learning và xây dựng trải nghiệm người dùng trực quan.
-                </p>
-                <p>
-                  Hành trình học tập của mình được thúc đẩy bởi mong muốn kết nối các mô hình thuật toán phức tạp với những ứng dụng thực tiễn. Mình phát huy tốt nhất trong môi trường nơi kỹ thuật dữ liệu kết hợp cùng tư duy giải quyết vấn đề sáng tạo.
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Technical Arsenal */}
-        <section className="section-padding space-y-12" id="skills">
-          <div className="text-center space-y-4">
-            <h2 className="text-4xl font-bold tracking-tight">Technical Arsenal</h2>
-            <p className="text-on-surface-variant max-w-xl mx-auto">Tools and technologies I use to bring intelligent systems to life.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <motion.div 
-              className="bento-card relative overflow-hidden"
-              whileHover={{ y: -5 }}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-            >
-              <div className="size-12 rounded-xl bg-primary-container/10 flex items-center justify-center text-primary-container mb-6">
-                <BrainCircuit size={24} />
-              </div>
-              <h3 className="text-2xl font-bold mb-4">AI & ML</h3>
-              <div className="flex flex-wrap gap-2">
-                {["YOLO", "CNN", "GNN", "Computer Vision"].map(skill => (
-                  <span key={skill} className="px-3 py-1.5 rounded-full bg-white text-sm font-medium text-on-surface-variant border border-surface-container-high shadow-sm">{skill}</span>
-                ))}
-              </div>
-            </motion.div>
-
-            <motion.div 
-              className="bento-card md:col-span-2"
-              whileHover={{ y: -5 }}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-            >
-              <div className="size-12 rounded-xl bg-primary-container/10 flex items-center justify-center text-primary-container mb-6">
-                <Database size={24} />
-              </div>
-              <h3 className="text-2xl font-bold mb-4">Data & Backend</h3>
-              <div className="flex flex-wrap gap-2">
-                {["Python", "SQL", "Supabase", "Data Integration"].map(skill => (
-                  <span key={skill} className="px-3 py-1.5 rounded-full bg-white text-sm font-medium text-on-surface-variant border border-surface-container-high shadow-sm">{skill}</span>
-                ))}
-              </div>
-            </motion.div>
-
-            <motion.div 
-              className="bento-card md:col-span-3"
-              whileHover={{ y: -5 }}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.3 }}
-            >
-              <div className="size-12 rounded-xl bg-primary-container/10 flex items-center justify-center text-primary-container mb-6">
-                <Layers size={24} />
-              </div>
-              <h3 className="text-2xl font-bold mb-4">UI/UX & Tools</h3>
-              <div className="flex flex-wrap gap-2">
-                {["Figma", "Cursor", "Web Development"].map(skill => (
-                  <span key={skill} className="px-3 py-1.5 rounded-full bg-white text-sm font-medium text-on-surface-variant border border-surface-container-high shadow-sm">{skill}</span>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Featured Projects */}
-        <section className="bg-white border-y border-surface-container-high" id="projects">
-          <div className="section-padding space-y-12">
-            <div className="space-y-2">
-              <h2 className="text-4xl font-bold tracking-tight">Featured Projects</h2>
-              <p className="text-on-surface-variant">A selection of my recent technical endeavors.</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[
-                {
-                  title: "AI Medication Recognition for the Visually Impaired",
-                  image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCB4bAM_i8se-q74Qa-fcwR4JHfGH0JTpxgYXPXppJCWfsOpA6ogu3J-A_U5TW0gmibhYEREPdVxXPQU3CuovzmuLWycR6uKfTZL80m6fkW5C5_52F2rfIFX2STGaDgW4uTml2MO1XE44OcIvFjf1wIpwyiHUsgCYwRjG9H1C9QiQni_uuyAP1nT0zTi-FFCcId9flVJpYphfAjNtkhjbpIEgf83QCHaGeDtyCxzYKwapOeDFckJNOLemA5NUS3LPcoghH5Pzqybp4j",
-                  tags: ["YOLOv8", "GNN", "Computer Vision"]
-                },
-                {
-                  title: "Real-time Gold Price Tracker",
-                  image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBIjDjzpNN_GosFMbW6LNcytT_77iIzuawAaPpRp2Nh7h-SWV7XDTYqGV2WllQmzSD_qkFO72vpw1qiYqEgLpR5YIbaH8uP6AbJJk96nwjdoKzslPRANd9fbdYIgX3ug78MvcghvoJH6BIwx182-Lr5mRjfqsqf_5foKPJFBehltuowjnPJDA3JxNMV2nxaNfU13AeQ8XGvL3o26uYsNQ05hlCC8HZIR5ApqUnDAnb70MocqtccnXbndZZSNN3EBZIER022HKXlktUR",
-                  tags: ["Supabase", "SQL", "API"]
-                },
-                {
-                  title: "Waste Classification System",
-                  image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAi3kzyiAsHW0o3zD6L1bn2tVwLSnDsdQIzRm2QkMPIQsoiWaA5LnB7A3JQUNrTsQBw50S9Z5DhLAl2MGsz4VV4nWRFB2ZFTMhdygUPJXI0ZdeoRkdQ3VtjoBDirsDw458N7i8UfrsMuetKc4WvSEyzkJoizntsKIfKF568ilZvICenU7Afj8SQDDzuoGTvy4Y66kPQSPbcxVyvy31fr43nrglUrkE8kOhREaUfwVvAZD71txBuWRy4oO7E1yMZfxV_9lyO_qZmjWnL",
-                  tags: ["CNN", "Deep Learning", "Colab"]
-                }
-              ].map((project, idx) => (
-                <motion.div 
-                  key={project.title}
-                  className="project-card group"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
-                >
-                  <div className="h-56 overflow-hidden bg-surface-container-high relative">
-                    <img 
-                      src={project.image} 
-                      alt={project.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      referrerPolicy="no-referrer"
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-2 rounded-lg border border-rule bg-stone/70 px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors cursor-pointer"
+              >
+                {copied ? (
+                  <>
+                    <Check
+                      className="size-3.5 text-pine"
+                      aria-hidden="true"
                     />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
-                      <button className="p-3 bg-white rounded-full text-primary shadow-lg"><ExternalLink size={20} /></button>
-                      <button className="p-3 bg-white rounded-full text-primary shadow-lg"><Github size={20} /></button>
-                    </div>
-                  </div>
-                  <div className="p-6 flex flex-col flex-1 gap-4">
-                    <h3 className="text-xl font-bold leading-tight group-hover:text-primary transition-colors">{project.title}</h3>
-                    <div className="flex flex-wrap gap-2 mt-auto">
-                      {project.tags.map(tag => (
-                        <span key={tag} className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 bg-surface-container-high rounded-md text-on-surface-variant">{tag}</span>
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-            
-            <div className="flex justify-center pt-8">
-              <button className="group flex items-center gap-2 font-bold text-primary hover:gap-3 transition-all">
-                Archive <ChevronRight size={18} />
+                    <span className="text-pine">{t.copied}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy
+                      className="size-3.5 text-muted"
+                      aria-hidden="true"
+                    />
+                    <span>{PROFILE.email}</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
         </section>
 
-        {/* Contact Section */}
-        <section className="section-padding max-w-2xl text-center space-y-12" id="contact">
-          <div className="space-y-4">
-            <h2 className="text-4xl font-bold tracking-tight">Contact Information</h2>
-            <p className="text-on-surface-variant">Nếu bạn muốn hợp tác hoặc có câu hỏi, hãy để lại lời nhắn bên dưới.</p>
+        {/* Selected Projects */}
+        <section
+          id="projects"
+          className="border-b border-rule py-16 md:py-20 space-y-12"
+        >
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="space-y-2 max-w-[58ch]">
+              <h2
+                style={{ fontFamily: 'var(--font-display)' }}
+                className="text-3xl font-bold tracking-tight text-ink sm:text-[2.125rem]"
+              >
+                {t.projectsHeading}
+              </h2>
+              <p className="text-base text-muted">{t.projectsIntro}</p>
+            </div>
+
+            <div
+              role="group"
+              aria-label={t.projectsHeading}
+              className="inline-flex shrink-0 flex-wrap gap-2"
+            >
+              {filterOptions.map((option) => {
+                const active = filter === option.key;
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    onClick={() => setFilter(option.key)}
+                    aria-pressed={active}
+                    className={`whitespace-nowrap rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
+                      active
+                        ? 'border-pine bg-pine-soft text-pine'
+                        : 'border-rule bg-paper text-muted hover:text-ink hover:bg-stone/70'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <form className="text-left space-y-6">
-            <div className="space-y-2">
-              <label className="text-sm font-bold ml-1">Name</label>
-              <input type="text" placeholder="JDuc" className="input-field" />
+          {/* Flagship rows */}
+          {visibleFlagship.length > 0 && (
+            <div className="space-y-4">
+              <p className="text-sm font-medium text-muted">
+                {t.flagshipLabel}
+              </p>
+              <div className="border-t border-rule">
+                {visibleFlagship.map((project) => (
+                  <article
+                    key={project.id}
+                    className="grid grid-cols-1 gap-6 border-b border-rule py-8 md:grid-cols-12 md:gap-8"
+                  >
+                    <div className="md:col-span-5 space-y-3">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h3
+                          style={{ fontFamily: 'var(--font-display)' }}
+                          className="text-xl font-bold tracking-tight text-ink sm:text-2xl"
+                        >
+                          {project.title[lang]}
+                        </h3>
+                        <span className="shrink-0 text-sm tabular-nums text-muted">
+                          {project.year}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        {project.stack.map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-md border border-rule bg-stone/70 px-2.5 py-0.5 text-xs font-medium text-ink"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="pt-1">
+                        <ProjectLinks
+                          project={project}
+                          sourceLabel={t.sourceCode}
+                          liveLabel={t.liveDemo}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="md:col-span-7 space-y-3 max-w-[64ch]">
+                      <p className="text-base leading-relaxed text-muted">
+                        {project.summary[lang]}
+                      </p>
+                      {project.highlight && (
+                        <p className="text-sm font-medium text-pine">
+                          {project.highlight[lang]}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-bold ml-1">Email</label>
-              <input type="email" placeholder="JDuc@gmail.com" className="input-field" />
+          )}
+
+          {/* Other builds */}
+          {visibleOther.length > 0 && (
+            <div className="space-y-4 pt-2">
+              <p className="text-sm font-medium text-muted">
+                {t.otherLabel}
+              </p>
+              <div className="border-t border-rule">
+                {visibleOther.map((project) => (
+                  <article
+                    key={project.id}
+                    className="grid grid-cols-1 gap-4 border-b border-rule py-6 md:grid-cols-12 md:items-baseline md:gap-8"
+                  >
+                    <div className="md:col-span-4 space-y-1.5">
+                      <div className="flex items-baseline gap-3">
+                        <h3
+                          style={{ fontFamily: 'var(--font-display)' }}
+                          className="text-lg font-bold tracking-tight text-ink"
+                        >
+                          {project.title[lang]}
+                        </h3>
+                        <span className="text-xs tabular-nums text-muted">
+                          {project.year}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted">
+                        {project.stack.join(', ')}
+                      </p>
+                    </div>
+
+                    <p className="md:col-span-5 text-sm leading-relaxed text-muted max-w-[60ch]">
+                      {project.summary[lang]}
+                    </p>
+
+                    <div className="md:col-span-3 md:flex md:justify-end">
+                      <ProjectLinks
+                        project={project}
+                        sourceLabel={t.sourceCode}
+                        liveLabel={t.liveDemo}
+                      />
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-bold ml-1">Message</label>
-              <textarea placeholder="How can I help you?" rows={5} className="input-field resize-none"></textarea>
+          )}
+        </section>
+
+        {/* Education, Activities, Certificates, Skills */}
+        <section
+          id="background"
+          className="border-b border-rule py-16 md:py-20 space-y-14"
+        >
+          <h2
+            style={{ fontFamily: 'var(--font-display)' }}
+            className="text-3xl font-bold tracking-tight text-ink sm:text-[2.125rem]"
+          >
+            {t.backgroundHeading}
+          </h2>
+
+          {/* Education */}
+          <div className="grid grid-cols-1 gap-4 border-t border-rule pt-8 md:grid-cols-12 md:gap-8">
+            <h3 className="md:col-span-4 text-sm font-semibold text-muted">
+              {t.eduHeading}
+            </h3>
+            <div className="md:col-span-8 space-y-2 max-w-[62ch]">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p
+                  style={{ fontFamily: 'var(--font-display)' }}
+                  className="text-xl font-bold text-ink"
+                >
+                  {EDUCATION.school[lang]}
+                </p>
+                <span className="text-sm tabular-nums text-muted">
+                  {EDUCATION.period}
+                </span>
+              </div>
+              <p className="text-base font-medium text-ink">
+                {EDUCATION.degree[lang]}
+              </p>
+              <p className="text-sm font-semibold text-pine">
+                {EDUCATION.gpa}
+              </p>
+              <p className="text-sm text-muted">{EDUCATION.coursework[lang]}</p>
             </div>
-            <button type="submit" className="btn-primary w-full md:w-auto md:px-12 flex items-center justify-center gap-2">
-              Send Message
-            </button>
-          </form>
+          </div>
+
+          {/* Activities */}
+          <div className="grid grid-cols-1 gap-4 border-t border-rule pt-8 md:grid-cols-12 md:gap-8">
+            <h3 className="md:col-span-4 text-sm font-semibold text-muted">
+              {t.activitiesHeading}
+            </h3>
+            <div className="md:col-span-8 space-y-6 max-w-[62ch]">
+              {ACTIVITIES.map((act) => (
+                <div key={act.title.en} className="space-y-1.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-base font-semibold text-ink">
+                      {act.title[lang]}
+                    </p>
+                    <span className="text-sm tabular-nums text-muted">
+                      {act.period}
+                    </span>
+                  </div>
+                  <p className="text-sm font-medium text-pine">
+                    {act.role[lang]}
+                  </p>
+                  <p className="text-sm leading-relaxed text-muted">
+                    {act.detail[lang]}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Certificates */}
+          <div className="grid grid-cols-1 gap-4 border-t border-rule pt-8 md:grid-cols-12 md:gap-8">
+            <h3 className="md:col-span-4 text-sm font-semibold text-muted">
+              {t.certificatesHeading}
+            </h3>
+            <div className="md:col-span-8 space-y-4 max-w-[62ch]">
+              {CERTIFICATES.map((group) => (
+                <div
+                  key={group.year}
+                  className="grid grid-cols-1 gap-1 sm:grid-cols-12 sm:gap-4"
+                >
+                  <span className="sm:col-span-2 text-sm font-medium tabular-nums text-muted">
+                    {group.year}
+                  </span>
+                  <ul className="sm:col-span-10 space-y-1 text-sm text-ink">
+                    {group.items.map((cert) => (
+                      <li key={cert}>{cert}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Skills */}
+          <div className="grid grid-cols-1 gap-6 border-t border-rule pt-8 md:grid-cols-12 md:gap-8">
+            <h3 className="md:col-span-4 text-sm font-semibold text-muted">
+              {t.skillsHeading}
+            </h3>
+            <div className="md:col-span-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
+              {SKILL_GROUPS.map((group) => (
+                <div key={group.label.en} className="space-y-2.5">
+                  <h4 className="text-sm font-semibold text-ink">
+                    {group.label[lang]}
+                  </h4>
+                  <ul className="space-y-1 text-sm text-muted">
+                    {group.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Contact */}
+        <section id="contact" className="py-16 md:py-20">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
+            <div className="md:col-span-7 space-y-5 max-w-[56ch]">
+              <h2
+                style={{ fontFamily: 'var(--font-display)' }}
+                className="text-3xl font-bold tracking-tight text-ink sm:text-[2.125rem]"
+              >
+                {t.contactHeading}
+              </h2>
+              <p className="text-base leading-relaxed text-muted">
+                {t.contactIntro}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="inline-flex items-center justify-center rounded-lg bg-pine px-5 py-2.5 text-sm font-medium text-paper hover:bg-ink transition-colors"
+                >
+                  {t.sendEmail}
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-2 rounded-lg border border-rule bg-stone/70 px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors cursor-pointer"
+                >
+                  {copied ? (
+                    <>
+                      <Check
+                        className="size-3.5 text-pine"
+                        aria-hidden="true"
+                      />
+                      <span className="text-pine">{t.copied}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy
+                        className="size-3.5 text-muted"
+                        aria-hidden="true"
+                      />
+                      <span>{t.copyEmail}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="md:col-span-5 space-y-4 md:pl-8 md:border-l md:border-rule">
+              <p className="text-sm font-semibold text-muted">
+                {t.linksLabel}
+              </p>
+              <ul className="space-y-3 text-sm font-medium">
+                <li>
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+                  >
+                    <span>{PROFILE.email}</span>
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={PROFILE.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+                  >
+                    <span>GitHub (Duc-bug)</span>
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={PROFILE.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+                  >
+                    <span>LinkedIn (thienduc07)</span>
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={PROFILE.facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
+                  >
+                    <span>Facebook (RgB341)</span>
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={PROFILE.cvUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-pine hover:underline underline-offset-4"
+                  >
+                    <span>{t.cvLinkLabel}</span>
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-white border-t border-surface-container-high py-12 px-6">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="space-y-2 text-center md:text-left">
-            <h3 className="text-lg font-bold tracking-tight">Nguyễn Thiện Đức</h3>
-            <p className="text-sm text-on-surface-variant flex items-center gap-2 justify-center md:justify-start">
-              © 2026 Nguyễn Thiện Đức. Built for <BrainCircuit size={14} className="text-primary"/> Data & AI.
-            </p>
-          </div>
-          
-          <div className="flex gap-6">
-            <a href="https://www.linkedin.com/in/carlos-%C4%91%E1%BB%A9c-77646a310/" className="text-on-surface-variant hover:text-primary transition-all hover:scale-110"><Linkedin size={22} /></a>
-            <a href="https://github.com/Duc-bug" className="text-on-surface-variant hover:text-primary transition-all hover:scale-110"><Github size={22} /></a>
-            <a href="https://drive.google.com/drive/folders/1USDsGAV1EJP0krmkUm2NBHNnD9_WBYcU?usp=sharing" target="_blank" rel="noreferrer" aria-label="Google Drive" className="transition-all hover:scale-110">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 87.3 78" aria-hidden="true">
-                <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
-                <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/>
-                <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/>
-                <path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/>
-                <path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/>
-                <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
-              </svg>
-            </a>
-            <a href="mailto:nthienduc5@gmail.com" className="text-on-surface-variant hover:text-primary transition-all hover:scale-110"><Mail size={22} /></a>
-          </div>
+      <footer className="border-t border-rule py-8">
+        <div className="mx-auto flex max-w-[1040px] flex-col gap-2 px-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <p>© 2026 {PROFILE.name}</p>
+          <p>{PROFILE.location[lang]}</p>
         </div>
       </footer>
     </div>
