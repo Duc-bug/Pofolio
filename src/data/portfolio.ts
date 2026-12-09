@@ -475,9 +475,6 @@ export const UI_COPY = {
     sendEmail: 'Gửi email trực tiếp',
     linksLabel: 'Liên kết ngoài',
     cvLinkLabel: 'Xem CV (Google Drive)',
-    avatarToggleHint: 'Nhấn để đổi bảng màu',
-    portraitModeLabel: 'Chân dung',
-    monogramModeLabel: 'Chữ Đ',
   },
   en: {
     pageTitle: 'Nguyễn Thiện Đức | AI & Data Engineering',
@@ -519,8 +516,5 @@ export const UI_COPY = {
     sendEmail: 'Send email',
     linksLabel: 'Profiles & resume',
     cvLinkLabel: 'Resume (Google Drive)',
-    avatarToggleHint: 'Click to cycle specimen palette',
-    portraitModeLabel: 'Portrait',
-    monogramModeLabel: 'Monogram',
   },
 } as const;

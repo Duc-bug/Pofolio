@@ -309,13 +309,7 @@ export default function App() {
                 transition={{ duration: 0.45, ease: EASE_OUT }}
                 className="md:col-span-5 flex justify-start"
               >
-                <TypoAvatar
-                  lang={lang}
-                  location={PROFILE.location[lang]}
-                  hint={t.avatarToggleHint}
-                  portraitLabel={t.portraitModeLabel}
-                  monogramLabel={t.monogramModeLabel}
-                />
+                <TypoAvatar location={PROFILE.location[lang]} />
               </motion.div>
 
               <div className="md:col-span-7 space-y-6">
