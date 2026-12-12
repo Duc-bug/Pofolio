@@ -55,12 +55,12 @@ export interface SkillGroup {
 export const PROFILE = {
   name: 'Nguyễn Thiện Đức',
   role: {
-    vi: 'Sinh viên Trí tuệ Nhân tạo & Kỹ thuật Dữ liệu',
-    en: 'AI & Data Engineering Student',
+    vi: 'Ứng viên Thực tập AI & Kỹ thuật Dữ liệu',
+    en: 'AI & Data Engineering Intern Candidate',
   },
   summary: {
-    vi: 'Sinh viên ngành Công nghệ Thông tin (chuyên ngành Trí tuệ Nhân tạo) tại Đại học Văn Lang (2023–2027, GPA 3.2/4.0). Mình tập trung xây dựng mô hình thị giác máy tính, pipeline xử lý dữ liệu và ứng dụng web thực tế, hướng tới vị trí thực tập AI / Data Engineer và học lên Thạc sĩ.',
-    en: 'Information Technology student specializing in Artificial Intelligence at Van Lang University (2023–2027, GPA 3.2/4.0). I build computer vision models, data pipelines, and practical web applications, aiming for an AI or Data Engineering internship and graduate study.',
+    vi: 'Sinh viên Công nghệ Thông tin, chuyên ngành Trí tuệ Nhân tạo tại Trường Đại học Văn Lang (2023–2027, GPA 3.2/4.0). Tập trung xây dựng mô hình thị giác máy tính, pipeline xử lý dữ liệu và ứng dụng web vận hành thực tế, sẵn sàng cho vị trí thực tập AI / Data Engineer.',
+    en: 'Information Technology student specializing in Artificial Intelligence at Van Lang University (2023–2027, GPA 3.2/4.0). I build computer vision models, data pipelines, and production-ready web applications, seeking an AI or Data Engineering internship.',
   },
   email: 'nthienduc5@gmail.com',
   githubUrl: 'https://github.com/Duc-bug',
@@ -77,7 +77,7 @@ export const QUICK_FACTS: QuickFact[] = [
     },
     value: {
       vi: 'Sẵn sàng thực tập',
-      en: 'Open for internship',
+      en: 'Open to Internships',
     },
     detail: {
       vi: 'AI & Data Engineering',
@@ -100,7 +100,7 @@ export const QUICK_FACTS: QuickFact[] = [
   },
   {
     label: {
-      vi: 'Kết quả mô hình',
+      vi: 'Hiệu năng mô hình',
       en: 'ML Benchmark',
     },
     value: {
@@ -118,12 +118,12 @@ export const QUICK_FACTS: QuickFact[] = [
       en: 'Production',
     },
     value: {
-      vi: '3 sản phẩm live',
-      en: '3 live deployments',
+      vi: '2 ứng dụng đang chạy',
+      en: '2 live deployments',
     },
     detail: {
-      vi: 'VLU Lab, GoldSA, Signature',
-      en: 'VLU Lab, GoldSA, Signature',
+      vi: 'VLU Lab, GoldSA',
+      en: 'VLU Lab, GoldSA',
     },
   },
 ];
@@ -142,7 +142,7 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
     },
     category: 'ai-data',
     summary: {
-      vi: 'Hệ thống nhận diện qua ảnh và tra cứu 3.570 loài thực vật, nấm dược liệu Việt Nam trên bộ dữ liệu VietMediSpecies2026.',
+      vi: 'Hệ thống nhận diện hình ảnh và tra cứu 3.570 loài thực vật, nấm dược liệu Việt Nam trên bộ dữ liệu VietMediSpecies2026.',
       en: 'Image-based recognition and lookup system for 3,570 Vietnamese medicinal plant and fungi species on VietMediSpecies2026.',
     },
     problem: {
@@ -150,15 +150,15 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       en: 'The 310,647 field images contained nearly 25% near-duplicate angles, risking data leakage across train and evaluation splits.',
     },
     solution: {
-      vi: 'Trích xuất đặc trưng 768 chiều bằng BioCLIP 2 (ViT-L/14), áp dụng 2-view flip TTA và gom cụm Union-Find với ngưỡng tương đồng cosine >= 0,95.',
-      en: 'Extracted 768-dim embeddings with BioCLIP 2 (ViT-L/14), 2-view flip TTA, and Union-Find clustering at cosine similarity >= 0.95.',
+      vi: 'Trích xuất đặc trưng 768 chiều bằng BioCLIP 2 (ViT-L/14), áp dụng 2-view flip TTA và gom cụm Union-Find với ngưỡng tương đồng cosine ≥ 0,95.',
+      en: 'Extracted 768-dim embeddings with BioCLIP 2 (ViT-L/14), 2-view flip TTA, and Union-Find clustering at cosine similarity ≥ 0.95.',
     },
     outcome: {
       vi: 'Độ chính xác Top-1 đạt 88,17% trên 253.260 cụm độc lập, đảm bảo 0 cặp trùng nằm khác tập.',
       en: 'Reached 88.17% Top-1 accuracy across 253,260 independent clusters with zero cross-split leakage.',
     },
     previewImage:
-      'https://raw.githubusercontent.com/Duc-bug/BioLens/main/docs/results/web_ui_preview.png',
+      '/previews/biolens.webp',
     stack: ['Python', 'PyTorch', 'BioCLIP 2', 'Computer Vision'],
     repoUrl: 'https://github.com/Duc-bug/BioLens',
   },
@@ -179,19 +179,19 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       en: 'Web tool for detecting seeding reviews and recalculating authentic product star ratings on Shopee Vietnam.',
     },
     problem: {
-      vi: 'Điểm sao hiển thị thường bị nhiễu bởi đánh giá ảo, khó nhận biết bằng mắt thường và bị giới hạn trần API khi tải đánh giá.',
-      en: 'Displayed product ratings are skewed by synthetic seeding reviews and incomplete API pagination caps.',
+      vi: 'Điểm sao hiển thị thường bị sai lệch bởi bình luận seeding khó nhận biết bằng mắt thường, đồng thời API giới hạn số lượng đánh giá có thể tải về.',
+      en: 'Displayed product ratings are skewed by synthetic (seeding) reviews, while API pagination caps limit how many reviews can be fetched.',
     },
     solution: {
-      vi: 'Bù tỷ lệ phân bố sao khi chạm ngưỡng API, rút trích 20 đặc trưng văn bản tiếng Việt, thời gian đăng và hành vi mua để phân loại bằng TabPFN v2.',
+      vi: 'Bù tỷ lệ phân bố sao khi chạm ngưỡng API, trích xuất 20 đặc trưng văn bản tiếng Việt, thời gian đăng và hành vi mua để phân loại bằng TabPFN v2.',
       en: 'Compensated API star-distribution caps and extracted 20 Vietnamese text, timestamp, and purchase-behavior features classified with TabPFN v2.',
     },
     outcome: {
-      vi: 'Hoàn thiện giao diện web cùng tài liệu API Swagger (FastAPI) để kiểm tra link sản phẩm trực tiếp.',
+      vi: 'Hoàn thiện giao diện web cùng tài liệu API Swagger (FastAPI) để kiểm tra trực tiếp đường dẫn sản phẩm.',
       en: 'Delivered an interactive web demo and FastAPI Swagger service for live product review auditing.',
     },
     previewImage:
-      'https://raw.githubusercontent.com/Duc-bug/Trustlens-VN-e-com/main/results/web_demo_ui.png',
+      '/previews/trustlens.webp',
     stack: ['Python', 'TabPFN v2', 'FastAPI', 'NLP'],
     repoUrl: 'https://github.com/Duc-bug/Trustlens-VN-e-com',
   },
@@ -208,7 +208,7 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
     },
     category: 'web-app',
     summary: {
-      vi: 'Hệ thống quản lý lịch trực và điểm danh ra/vào phòng LAB Khoa CNTT, Trường Đại học Văn Lang.',
+      vi: 'Hệ thống quản lý lịch trực và điểm danh ra/vào phòng Lab Khoa CNTT, Trường Đại học Văn Lang.',
       en: 'Lab duty scheduling and check-in/check-out system for the IT Faculty at Van Lang University.',
     },
     problem: {
@@ -216,31 +216,14 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       en: 'Manual lab attendance tracking was slow, lacked location verification, and required tedious spreadsheet reporting.',
     },
     solution: {
-      vi: 'Hỗ trợ quét mã vạch Code 128 và QR Code kèm chữ ký xác thực HMAC-SHA256, định vị GPS Haversine bán kính 300 m và tự động xuất báo cáo Excel.',
-      en: 'Implemented Code 128 barcode & QR check-in signed with HMAC-SHA256, 300m Haversine GPS validation, and automated Excel exports.',
+      vi: 'Tích hợp quét mã vạch Code 128 và QR Code (jsbarcode / html5-qrcode) kèm chữ ký xác thực HMAC-SHA256, định vị GPS Haversine bán kính 300 m, gửi email qua Brevo API và tự động xuất báo cáo Excel (SheetJS).',
+      en: 'Implemented Code 128 barcode & QR check-in (jsbarcode / html5-qrcode) signed with HMAC-SHA256, 300 m Haversine GPS validation, Brevo API email delivery, and automated Excel exports (SheetJS).',
     },
     outcome: {
       vi: 'Đang chạy ổn định trên môi trường production (Vercel + Neon Serverless PostgreSQL).',
       en: 'Running live in production on Vercel backed by Neon Serverless PostgreSQL.',
     },
-    architectureSpecs: [
-      {
-        label: { vi: 'Nhận diện mã', en: 'Code Engine' },
-        value: 'Barcode Code 128 + QR (jsbarcode / html5-qrcode)',
-      },
-      {
-        label: { vi: 'Xác thực & vị trí', en: 'Security & Geo' },
-        value: 'HMAC-SHA256 + GPS Haversine (300 m)',
-      },
-      {
-        label: { vi: 'Hạ tầng dữ liệu', en: 'Database & Mail' },
-        value: 'Prisma ORM + Neon PostgreSQL + Brevo API',
-      },
-      {
-        label: { vi: 'Báo cáo', en: 'Reporting' },
-        value: 'SheetJS (.xlsx) + PDF Parse',
-      },
-    ],
+    previewImage: '/previews/vlu-lab.webp',
     stack: ['Next.js 14', 'TypeScript', 'Prisma', 'PostgreSQL'],
     repoUrl: 'https://github.com/Duc-bug/vlu-lab-attendance',
     liveUrl: 'https://vlu-lab-attendance.vercel.app',
@@ -272,7 +255,7 @@ export const OTHER_BUILDS: ProjectItem[] = [
     year: '2026',
     category: 'web-app',
     summary: {
-      vi: 'Dashboard theo dõi giá vàng Việt Nam theo thời gian thực qua Supabase Realtime, biểu đồ Recharts và dự báo xu hướng.',
+      vi: 'Dashboard theo dõi giá vàng Việt Nam theo thời gian thực qua Supabase Realtime, trực quan hóa bằng Recharts và dự báo xu hướng.',
       en: 'Real-time Vietnamese gold price dashboard powered by Supabase Realtime, Recharts, and trend forecasting.',
     },
     stack: ['React', 'Vite', 'Supabase', 'Tailwind CSS'],
@@ -288,8 +271,8 @@ export const OTHER_BUILDS: ProjectItem[] = [
     year: '2026',
     category: 'ai-data',
     summary: {
-      vi: 'Dịch vụ FastAPI phát hiện người từ webcam/RTSP, gán ID liên tục bằng ByteTrack, đếm lượt vào/ra, truyền MJPEG và WebSocket.',
-      en: 'FastAPI service for webcam/RTSP person detection, persistent ByteTrack ID tracking, IN/OUT counting, and WebSocket telemetry.',
+      vi: 'Dịch vụ FastAPI phát hiện người từ webcam/RTSP, gán ID liên tục bằng ByteTrack, đếm lượt vào/ra, đồng thời truyền MJPEG và WebSocket.',
+      en: 'FastAPI service for webcam/RTSP person detection, persistent ByteTrack ID tracking, IN/OUT counting, MJPEG streaming, and WebSocket telemetry.',
     },
     stack: ['Python', 'FastAPI', 'YOLOv8 ONNX', 'OpenCV'],
     repoUrl: 'https://github.com/Duc-bug/People_tracking',
@@ -312,7 +295,7 @@ export const OTHER_BUILDS: ProjectItem[] = [
   {
     id: 'signature-verification',
     title: {
-      vi: 'Ứng dụng Nhận diện Chữ ký',
+      vi: 'Ứng dụng Xác thực Chữ ký',
       en: 'Signature Verification App',
     },
     year: '2025',
@@ -323,7 +306,6 @@ export const OTHER_BUILDS: ProjectItem[] = [
     },
     stack: ['Python', 'Streamlit', 'Image Processing'],
     repoUrl: 'https://github.com/Duc-bug/DoanXLAS-Nhom23',
-    liveUrl: 'https://doanxlas-nhom23-app-nhan-dien-chu-ki.streamlit.app/',
   },
 ];
 
@@ -356,7 +338,7 @@ export const ACTIVITIES: ActivityItem[] = [
       en: 'Technical Support & Event Coordination Volunteer',
     },
     detail: {
-      vi: 'Hỗ trợ chuẩn bị tài liệu trực tuyến, điều phối phòng hội nghị, tiếp đón đại biểu quốc tế và theo dõi các báo cáo nghiên cứu về AI và Khoa học Dữ liệu.',
+      vi: 'Hỗ trợ chuẩn bị tài liệu trực tuyến, điều phối phòng hội nghị, tiếp đón đại biểu quốc tế và tham dự các phiên báo cáo nghiên cứu về AI và Khoa học Dữ liệu.',
       en: 'Supported online materials, coordinated conference sessions for international delegates, and attended research talks in AI and Data Science.',
     },
   },
@@ -371,8 +353,8 @@ export const ACTIVITIES: ActivityItem[] = [
       en: 'Community Volunteer',
     },
     detail: {
-      vi: 'Tham gia tổ chức hoạt động cộng đồng và hỗ trợ tân sinh viên tìm nhà trọ.',
-      en: 'Helped organize community activities and assisted incoming students in finding housing.',
+      vi: 'Tổ chức các hoạt động cộng đồng và hỗ trợ tân sinh viên tìm nhà trọ.',
+      en: 'Organized community activities and helped incoming students find housing.',
     },
   },
 ];
@@ -388,7 +370,7 @@ export const CERTIFICATES: CertificateGroup[] = [
   {
     year: '2024',
     items: [
-      'VSTEP B1',
+      'VSTEP B1 (CEFR B1 English)',
       'Google AI Essentials',
       'HTML, CSS, and JavaScript (Coursera)',
     ],
@@ -398,7 +380,7 @@ export const CERTIFICATES: CertificateGroup[] = [
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     label: {
-      vi: 'Trí tuệ Nhân tạo & Thị giác máy tính',
+      vi: 'Trí tuệ Nhân tạo & Thị giác Máy tính',
       en: 'AI & Computer Vision',
     },
     core: ['Python', 'PyTorch', 'YOLOv8', 'OpenCV'],
@@ -414,8 +396,8 @@ export const SKILL_GROUPS: SkillGroup[] = [
   },
   {
     label: {
-      vi: 'Web, Hệ thống & Công cụ',
-      en: 'Web, Systems & Tools',
+      vi: 'Web & Hệ thống',
+      en: 'Web & Systems',
     },
     core: ['TypeScript', 'Next.js', 'React', 'FastAPI'],
     supporting: [
@@ -432,7 +414,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
 
 export const UI_COPY = {
   vi: {
-    pageTitle: 'Nguyễn Thiện Đức | Trí tuệ Nhân tạo & Dữ liệu',
+    pageTitle: 'Nguyễn Thiện Đức | Trí tuệ Nhân tạo & Kỹ thuật Dữ liệu',
     skipToContent: 'Chuyển tới nội dung chính',
     navProjects: 'Dự án',
     navBackground: 'Hồ sơ',
@@ -442,7 +424,7 @@ export const UI_COPY = {
     ctaCv: 'Mở CV',
     copyEmail: 'Sao chép email',
     copied: 'Đã sao chép',
-    projectsHeading: 'Dự án đã thực hiện',
+    projectsHeading: 'Dự án tiêu biểu',
     projectsIntro:
       'Các hệ thống về thị giác máy tính, dữ liệu và ứng dụng web được trình bày theo bài toán, hướng xử lý và kết quả thực tế.',
     filterAll: 'Tất cả',
@@ -458,16 +440,16 @@ export const UI_COPY = {
     productionPanelLabel: 'Kiến trúc vận hành thực tế',
     openLiveApp: 'Mở ứng dụng đang chạy',
     sourceCode: 'Mã nguồn',
-    liveDemo: 'Bản chạy thử',
+    liveDemo: 'Xem trực tuyến',
     backgroundHeading: 'Học vấn & nền tảng',
     timelineHeading: 'Hành trình & hoạt động',
     certificatesHeading: 'Chứng chỉ',
     skillsHeading: 'Năng lực kỹ thuật',
     coreStackLabel: 'Nền tảng chính',
-    supportingStackLabel: 'Công cụ & mở rộng',
+    supportingStackLabel: 'Công cụ & hệ sinh thái',
     contactHeading: 'Liên hệ & trao đổi',
     contactIntro:
-      'Nếu bạn đang tìm ứng viên thực tập AI / Data Engineering, cần trao đổi về cơ hội tuyển dụng hoặc hợp tác dự án, hãy để lại tin nhắn trực tiếp cho mình bên dưới.',
+      'Nếu anh/chị đang tìm ứng viên thực tập AI / Data Engineering hoặc muốn trao đổi về cơ hội hợp tác dự án, vui lòng để lại tin nhắn bên dưới.',
     formNameLabel: 'Họ tên',
     formNamePlaceholder: 'Nguyễn Văn A',
     formEmailLabel: 'Email',
@@ -477,15 +459,15 @@ export const UI_COPY = {
       'VD: Vị trí tuyển dụng, thông tin công ty, hợp tác dự án hoặc nội dung bạn muốn trao đổi...',
     formSubmit: 'Gửi tin nhắn',
     formSending: 'Đang gửi...',
-    formSuccess: 'Tin nhắn đã được gửi. Mình sẽ phản hồi sớm qua email.',
+    formSuccess: 'Tin nhắn đã được gửi. Tôi sẽ phản hồi qua email trong thời gian sớm nhất.',
     formErrName: 'Vui lòng nhập họ tên (ít nhất 2 ký tự).',
     formErrEmail: 'Vui lòng nhập địa chỉ email hợp lệ.',
     formErrMessage: 'Vui lòng nhập nội dung ít nhất 10 ký tự.',
-    formErrRateLimit: 'Bạn vừa gửi quá nhiều lần. Vui lòng thử lại sau ít phút hoặc gửi thẳng qua email.',
-    formErrNotConfigured: 'Biểu mẫu chưa kích hoạt khóa gửi email. Bạn vui lòng bấm nút gửi email trực tiếp bên cạnh.',
-    formErrSendFailed: 'Không thể gửi tin nhắn lúc này. Bạn thử lại sau hoặc dùng nút gửi email trực tiếp bên cạnh.',
+    formErrRateLimit: 'Anh/chị vừa gửi quá nhiều lần. Vui lòng thử lại sau ít phút hoặc gửi thẳng qua email.',
+    formErrNotConfigured: 'Biểu mẫu trực tuyến tạm thời chưa khả dụng. Vui lòng dùng nút gửi email trực tiếp bên cạnh.',
+    formErrSendFailed: 'Không thể gửi tin nhắn lúc này. Vui lòng thử lại sau hoặc dùng nút gửi email trực tiếp bên cạnh.',
     sendEmail: 'Gửi email trực tiếp',
-    linksLabel: 'Liên kết ngoài',
+    linksLabel: 'Hồ sơ & liên kết',
     cvLinkLabel: 'Xem CV (Google Drive)',
   },
   en: {
@@ -501,7 +483,7 @@ export const UI_COPY = {
     copied: 'Copied',
     projectsHeading: 'Selected work',
     projectsIntro:
-      'Computer vision, data engineering, and web systems structured around the problem, engineering approach, and measurable outcome.',
+      'Computer vision, data engineering, and web systems structured around the problem, system architecture, and real-world outcome.',
     filterAll: 'All',
     filterAiData: 'AI & Data',
     filterWebApp: 'Web & Apps',
@@ -515,7 +497,7 @@ export const UI_COPY = {
     productionPanelLabel: 'Production architecture',
     openLiveApp: 'Open live deployment',
     sourceCode: 'Source',
-    liveDemo: 'Live demo',
+    liveDemo: 'Live site',
     backgroundHeading: 'Education & background',
     timelineHeading: 'Education & activities',
     certificatesHeading: 'Certificates',
@@ -539,10 +521,10 @@ export const UI_COPY = {
     formErrEmail: 'Please enter a valid email address.',
     formErrMessage: 'Please enter a message of at least 10 characters.',
     formErrRateLimit: 'Too many requests. Please wait a few minutes or email me directly.',
-    formErrNotConfigured: 'Contact form email key is not configured yet. Please use the direct email link instead.',
+    formErrNotConfigured: 'Contact form is temporarily unavailable. Please use the direct email button instead.',
     formErrSendFailed: 'Could not send message right now. Please try again or use direct email.',
     sendEmail: 'Send email',
     linksLabel: 'Profiles & resume',
-    cvLinkLabel: 'Resume (Google Drive)',
+    cvLinkLabel: 'CV (Google Drive)',
   },
 } as const;

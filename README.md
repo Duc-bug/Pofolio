@@ -1,6 +1,6 @@
 # Nguyễn Thiện Đức — Personal Portfolio
 
-Trang web giới thiệu bản thân và tổng hợp các dự án cá nhân về **Trí tuệ Nhân tạo (AI)**, **Thị giác Máy tính**, **Kỹ thuật Dữ liệu** và **Phát triển Web**.
+Portfolio cá nhân tổng hợp các dự án về **Trí tuệ Nhân tạo (AI)**, **Thị giác Máy tính**, **Kỹ thuật Dữ liệu** và **Phát triển Web**.
 
 > **Xem đầy đủ hồ sơ, dự án, học vấn, chứng chỉ và thông tin liên hệ tại trang web:**  
 > **[https://pofolio-mu.vercel.app](https://pofolio-mu.vercel.app)**

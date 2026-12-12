@@ -30,6 +30,13 @@
     text-rendering: optimizeLegibility;
   }
 
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
   ::selection {
     background-color: var(--color-pine-soft);
     color: var(--color-ink);
