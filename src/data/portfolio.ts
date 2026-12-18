@@ -414,7 +414,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
 
 export const UI_COPY = {
   vi: {
-    pageTitle: 'Nguyễn Thiện Đức | AI & Dữ liệu',
+    pageTitle: 'Portfolio | AI & Dữ liệu',
     skipToContent: 'Chuyển tới nội dung chính',
     navProjects: 'Dự án',
     navBackground: 'Hồ sơ',
@@ -471,7 +471,7 @@ export const UI_COPY = {
     cvLinkLabel: 'Xem CV (Google Drive)',
   },
   en: {
-    pageTitle: 'Nguyễn Thiện Đức | AI & Data',
+    pageTitle: 'Portfolio | AI & Data',
     skipToContent: 'Skip to main content',
     navProjects: 'Projects',
     navBackground: 'Background',
