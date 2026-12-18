@@ -59,8 +59,8 @@ export const PROFILE = {
     en: 'AI & Data Engineering Intern Candidate',
   },
   summary: {
-    vi: 'Sinh viên Công nghệ Thông tin, chuyên ngành Trí tuệ Nhân tạo tại Trường Đại học Văn Lang (2023–2027, GPA 3.2/4.0). Tập trung xây dựng mô hình thị giác máy tính, pipeline xử lý dữ liệu và ứng dụng web vận hành thực tế, sẵn sàng cho vị trí thực tập AI / Data Engineer.',
-    en: 'Information Technology student specializing in Artificial Intelligence at Van Lang University (2023–2027, GPA 3.2/4.0). I build computer vision models, data pipelines, and production-ready web applications, seeking an AI or Data Engineering internship.',
+    vi: 'Sinh viên Công nghệ Thông tin, chuyên ngành Trí tuệ Nhân tạo tại Trường Đại học Văn Lang (2023–2027, GPA 3.2/4.0). Tập trung xây dựng mô hình thị giác máy tính, pipeline xử lý dữ liệu và ứng dụng web triển khai thực tế, sẵn sàng cho vị trí thực tập AI / Data Engineer.',
+    en: 'Information Technology student specializing in Artificial Intelligence at Van Lang University (2023–2027, GPA 3.2/4.0). I build computer vision models, data pipelines, and deployed web applications, seeking an AI or Data Engineering internship.',
   },
   email: 'nthienduc5@gmail.com',
   githubUrl: 'https://github.com/Duc-bug',
@@ -146,16 +146,16 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       en: 'Image-based recognition and lookup system for 3,570 Vietnamese medicinal plant and fungi species on VietMediSpecies2026.',
     },
     problem: {
-      vi: 'Bộ dữ liệu 310.647 ảnh thực địa có gần 25% ảnh trùng góc chụp, dễ gây rò rỉ dữ liệu giữa tập huấn luyện và kiểm thử.',
-      en: 'The 310,647 field images contained nearly 25% near-duplicate angles, risking data leakage across train and evaluation splits.',
+      vi: 'Bộ dữ liệu 310.647 ảnh thực địa có 24,92% ảnh trùng góc chụp dễ gây rò rỉ dữ liệu, cùng ảnh ngoài miền (OOD) và phân bố loài mất cân bằng mạnh.',
+      en: 'The 310,647 field images contained 24.92% near-duplicate angles risking train/test leakage, alongside out-of-distribution inputs and heavy long-tail class imbalance.',
     },
     solution: {
-      vi: 'Trích xuất đặc trưng 768 chiều bằng BioCLIP 2 (ViT-L/14), áp dụng 2-view flip TTA và gom cụm Union-Find với ngưỡng tương đồng cosine ≥\u00A00,95.',
-      en: 'Extracted 768-dim embeddings with BioCLIP 2 (ViT-L/14), 2-view flip TTA, and Union-Find clustering at cosine similarity ≥\u00A00.95.',
+      vi: 'Gom cụm Union-Find (cosine ≥\u00A00,95) tách 253.260 cụm độc lập, trích đặc trưng BioCLIP 2 (ViT-L/14, 768 chiều) với 2-view TTA, huấn luyện đầu phân loại dư BioCLIP2TaxonomicClassifier (Logit Adjustment, Mixup, EMA; 25,4\u00A0MB) và bộ lọc OOD 3 tầng.',
+      en: 'Clustered 253,260 independent groups via Union-Find (cosine ≥\u00A00.95), extracted 768-dim BioCLIP 2 (ViT-L/14) features with 2-view TTA, trained residual BioCLIP2TaxonomicClassifier (Logit Adjustment, Mixup, EMA; 25.4\u00A0MB), and added a 3-tier OOD filter.',
     },
     outcome: {
-      vi: 'Độ chính xác Top-1 đạt 88,17% trên 253.260 cụm độc lập, đảm bảo 0 cặp trùng nằm khác tập.',
-      en: 'Reached 88.17% Top-1 accuracy across 253,260 independent clusters with zero cross-split leakage.',
+      vi: 'Đạt 88,17% Top-1 (96,23% Top-5, 81,74% Macro-F1) trên tập Test tách cụm độc lập gồm 37.788 ảnh / 3.570 loài — tăng +7,93 điểm % so với zero-shot (80,24%), 0 cặp trùng rò rỉ.',
+      en: 'Reached 88.17% Top-1 (96.23% Top-5, 81.74% Macro-F1) on the cluster-isolated test split of 37,788 images across 3,570 species — +7.93 pts over zero-shot (80.24%) with zero leakage.',
     },
     previewImage:
       '/previews/biolens.webp',
@@ -176,19 +176,19 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
     category: 'ai-data',
     summary: {
       vi: 'Ứng dụng web lọc bình luận seeding và tính lại điểm đánh giá thực tế cho sản phẩm trên Shopee Việt Nam.',
-      en: 'Web tool for detecting seeding reviews and recalculating authentic product star ratings on Shopee Vietnam.',
+      en: 'Web tool for detecting fake (seeding) reviews and recalculating authentic product star ratings on Shopee Vietnam.',
     },
     problem: {
       vi: 'Điểm sao hiển thị thường bị sai lệch bởi bình luận seeding khó nhận biết bằng mắt thường, đồng thời API giới hạn số lượng đánh giá có thể tải về.',
-      en: 'Displayed product ratings are skewed by synthetic (seeding) reviews, while API pagination caps limit how many reviews can be fetched.',
+      en: 'Displayed product ratings are skewed by fake (seeding) reviews, while API pagination caps limit how many reviews can be fetched.',
     },
     solution: {
       vi: 'Bù tỷ lệ phân bố sao khi chạm ngưỡng API, trích xuất 20 đặc trưng văn bản tiếng Việt, thời gian đăng và hành vi mua để phân loại bằng TabPFN v2.',
       en: 'Compensated API star-distribution caps and extracted 20 Vietnamese text, timestamp, and purchase-behavior features classified with TabPFN v2.',
     },
     outcome: {
-      vi: 'Hoàn thiện giao diện web cùng tài liệu API Swagger (FastAPI) để kiểm tra trực tiếp đường dẫn sản phẩm.',
-      en: 'Delivered an interactive web demo and FastAPI Swagger service for live product review auditing.',
+      vi: 'Đạt 92,19% F1 và 98,51% ROC-AUC trên tập kiểm thử 1.353 mẫu (từ 5.409 đánh giá Shopee, vượt Random Forest 89,88% F1; đặc trưng thời gian & hành vi tăng +20,49% F1), hoàn thiện giao diện Next.js cùng API Swagger.',
+      en: 'Achieved 92.19% F1 and 98.51% ROC-AUC on a 1,353-review holdout split (5,409 Shopee reviews; beating Random Forest at 89.88% F1, with temporal & behavioral features adding +20.49% F1), shipped with a Next.js UI and FastAPI Swagger.',
     },
     previewImage:
       '/previews/trustlens.webp',
@@ -317,7 +317,7 @@ export const EDUCATION = {
   },
   degree: {
     vi: 'Ngành Công nghệ Thông tin, chuyên ngành Trí tuệ Nhân tạo',
-    en: 'B.Eng. in Information Technology, Artificial Intelligence Track',
+    en: 'Information Technology, Artificial Intelligence Track',
   },
   gpa: 'GPA 3.2/4.0',
   coursework: {
@@ -384,7 +384,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
       en: 'AI & Computer Vision',
     },
     core: ['Python', 'PyTorch', 'YOLOv8', 'OpenCV'],
-    supporting: ['ONNX', 'BioCLIP 2', 'TabPFN', 'LangChain', 'AWS Bedrock'],
+    supporting: ['ONNX', 'BioCLIP 2', 'TabPFN', 'AWS Bedrock'],
   },
   {
     label: {
@@ -456,7 +456,7 @@ export const UI_COPY = {
     formEmailPlaceholder: 'name@company.com',
     formMessageLabel: 'Nội dung',
     formMessagePlaceholder:
-      'VD: Vị trí tuyển dụng, thông tin công ty, hợp tác dự án hoặc nội dung bạn muốn trao đổi...',
+      'VD: Vị trí tuyển dụng, thông tin công ty, hợp tác dự án hoặc nội dung anh/chị muốn trao đổi...',
     formSubmit: 'Gửi tin nhắn',
     formSending: 'Đang gửi...',
     formSuccess: 'Tin nhắn đã được gửi. Tôi sẽ phản hồi qua email trong thời gian sớm nhất.',
@@ -524,7 +524,7 @@ export const UI_COPY = {
     formErrNotConfigured: 'Contact form is temporarily unavailable. Please use the direct email button instead.',
     formErrSendFailed: 'Could not send message right now. Please try again or use direct email.',
     sendEmail: 'Send email',
-    linksLabel: 'Profiles & resume',
+    linksLabel: 'Profiles & CV',
     cvLinkLabel: 'CV (Google Drive)',
   },
 } as const;

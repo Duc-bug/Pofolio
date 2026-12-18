@@ -68,7 +68,7 @@ function ProjectLinks({
         href={project.repoUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="group inline-flex items-center gap-1 text-pine hover:underline underline-offset-4"
+        className="group -my-1.5 inline-flex min-h-[40px] items-center gap-1 py-1.5 text-pine hover:underline underline-offset-4"
       >
         <span>{sourceLabel}</span>
         <ArrowUpRight className={ARROW_CLASS} aria-hidden="true" />
@@ -78,7 +78,7 @@ function ProjectLinks({
           href={project.liveUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="group inline-flex items-center gap-1 text-ink hover:text-pine hover:underline underline-offset-4"
+          className="group -my-1.5 inline-flex min-h-[40px] items-center gap-1 py-1.5 text-ink hover:text-pine hover:underline underline-offset-4"
         >
           <span>{liveLabel}</span>
           <ArrowUpRight className={ARROW_CLASS} aria-hidden="true" />
@@ -90,34 +90,15 @@ function ProjectLinks({
 
 function MailIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M2 9v9.2c0 .99.81 1.8 1.8 1.8H6.5v-7.625L2 9Z"
-      />
-      <path
-        fill="#34A853"
-        d="M17.5 12.375V20h2.7c.99 0 1.8-.81 1.8-1.8V9l-4.5 3.375Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M6.5 12.375v-6L12 10.5l5.5-4.125v6L12 16.5l-5.5-4.125Z"
-      />
-      <path
-        fill="#C5221F"
-        d="M2 7.25C2 5.35 4.1 4.6 5.3 5.5l1.2.875v6L2 9V7.25Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M22 7.25C22 5.35 19.9 4.6 18.7 5.5l-1.2.875v6L22 9V7.25Z"
-      />
+    <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden="true">
+      <path d="M22 6.25C22 5.01 20.99 4 19.75 4c-.47 0-.93.15-1.31.43L12 9.13 5.56 4.43A2.25 2.25 0 0 0 2 6.25V18c0 1.1.9 2 2 2h2.5v-8.1l5.5 4.03 5.5-4.03V20H20c1.1 0 2-.9 2-2V6.25Z" />
     </svg>
   );
 }
 
 function GithubIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-4 fill-ink" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden="true">
       <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
     </svg>
   );
@@ -125,53 +106,29 @@ function GithubIcon() {
 
 function LinkedinIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
-      <path
-        fill="#0A66C2"
-        d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0Z"
-      />
+    <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden="true">
+      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0Z" />
     </svg>
   );
 }
 
 function FacebookIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
-      <path
-        fill="#1877F2"
-        d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.69.24 2.69.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z"
-      />
+    <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden="true">
+      <path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.69.24 2.69.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z" />
     </svg>
   );
 }
 
 function DriveIcon() {
   return (
-    <svg viewBox="0 -4.65 87.3 87.3" className="size-4" aria-hidden="true">
-      <path
-        d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z"
-        fill="#0066da"
-      />
-      <path
-        d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z"
-        fill="#00ac47"
-      />
-      <path
-        d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z"
-        fill="#ea4335"
-      />
-      <path
-        d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z"
-        fill="#00832d"
-      />
-      <path
-        d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z"
-        fill="#2684fc"
-      />
-      <path
-        d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z"
-        fill="#ffba00"
-      />
+    <svg viewBox="0 -4.65 87.3 87.3" className="size-4 fill-current" aria-hidden="true">
+      <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" />
+      <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" opacity="0.82" />
+      <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" opacity="0.82" />
+      <path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" opacity="0.68" />
+      <path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" />
+      <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" opacity="0.9" />
     </svg>
   );
 }
@@ -196,11 +153,15 @@ function ContactLink({
         {...(external
           ? { target: '_blank', rel: 'noopener noreferrer' }
           : undefined)}
-        className={`group inline-flex items-center gap-3 hover:text-pine hover:underline underline-offset-4 ${
+        className={`group inline-flex min-h-[44px] items-center gap-3 py-1 hover:text-pine hover:underline underline-offset-4 ${
           accent ? 'text-pine' : 'text-ink'
         }`}
       >
-        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-rule bg-card transition-colors group-hover:border-pine/50">
+        <span
+          className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-rule bg-card transition-colors group-hover:border-pine/50 ${
+            accent ? 'text-pine' : 'text-ink group-hover:text-pine'
+          }`}
+        >
           {icon}
         </span>
         <span>{label}</span>
@@ -496,14 +457,14 @@ export default function App() {
   const errorField =
     formState.status === 'error' ? formState.field : undefined;
   const fieldClass =
-    'w-full rounded-lg border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-pine focus:outline-none focus:ring-2 focus:ring-pine/20 transition-colors';
+    'w-full rounded-lg border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-[#5B6B67] focus:border-pine focus:outline-none focus:ring-2 focus:ring-pine/20 transition-colors';
 
   function fieldProps(field: ContactField) {
     const invalid = errorField === field;
     return {
       'aria-invalid': invalid || undefined,
       'aria-describedby': invalid ? 'contact-form-status' : undefined,
-      className: `${fieldClass} ${invalid ? 'border-[#9B2C2C]' : 'border-rule'}`,
+      className: `${fieldClass} ${invalid ? 'border-[#9B2C2C]' : 'border-field-border'}`,
     };
   }
 
@@ -597,7 +558,7 @@ export default function App() {
                       type="button"
                       onClick={() => setLang(code)}
                       aria-pressed={active}
-                      className={`relative z-10 rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                      className={`relative z-10 min-h-[36px] min-w-[38px] rounded-md px-3 py-1.5 sm:min-h-[32px] sm:min-w-[34px] sm:py-1 transition-colors cursor-pointer ${
                         active ? 'text-paper' : 'text-muted hover:text-ink'
                       }`}
                     >
@@ -623,7 +584,7 @@ export default function App() {
           {/* Mobile quick section navigation */}
           <nav
             aria-label="Mobile"
-            className="flex sm:hidden items-center gap-6 border-t border-rule/70 px-5 text-sm font-medium text-muted"
+            className="flex sm:hidden items-center gap-5 border-t border-rule/70 px-5 text-sm font-medium text-muted"
           >
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
@@ -632,7 +593,7 @@ export default function App() {
                   key={item.id}
                   href={`#${item.id}`}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`inline-flex min-h-[36px] items-center ${
+                  className={`inline-flex min-h-[44px] items-center px-1 ${
                     isActive ? 'text-pine font-semibold' : 'hover:text-ink'
                   }`}
                 >
@@ -696,7 +657,7 @@ export default function App() {
               >
                 <a
                   href="#projects"
-                  className="inline-flex items-center justify-center rounded-lg bg-pine px-5 py-2.5 text-sm font-medium text-paper hover:bg-ink transition-colors"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-pine px-5 py-2.5 text-sm font-medium text-paper hover:bg-ink transition-colors"
                 >
                   {t.ctaProjects}
                 </a>
@@ -704,7 +665,7 @@ export default function App() {
                   href={PROFILE.cvUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1.5 rounded-lg border border-rule bg-card px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors"
+                  className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-rule bg-card px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors"
                 >
                   <span>{t.ctaCv}</span>
                   <ArrowUpRight className={ARROW_CLASS} aria-hidden="true" />
@@ -715,7 +676,7 @@ export default function App() {
                   label={PROFILE.email}
                   copiedLabel={t.copied}
                   idPrefix="hero"
-                  className="inline-flex items-center gap-2 rounded-lg border border-rule bg-stone/75 px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-rule bg-stone/75 px-4 py-2.5 text-sm font-medium text-ink hover:bg-stone transition-colors cursor-pointer"
                 />
               </motion.div>
             </div>
@@ -752,7 +713,7 @@ export default function App() {
           {/* Selected Projects */}
           <section
             id="projects"
-            className="scroll-mt-24 border-b border-rule py-14 sm:scroll-mt-[59px] md:py-20 space-y-12"
+            className="scroll-mt-28 border-b border-rule py-14 sm:scroll-mt-[59px] md:py-20 space-y-12"
           >
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
               <div className="space-y-2 max-w-[58ch]">
@@ -775,7 +736,7 @@ export default function App() {
                       type="button"
                       onClick={() => setFilter(option.key)}
                       aria-pressed={active}
-                      className={`relative z-10 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
+                      className={`relative z-10 min-h-[40px] whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
                         active ? 'text-pine' : 'text-muted hover:text-ink'
                       }`}
                     >
@@ -916,7 +877,7 @@ export default function App() {
                                   aria-label={`${t.expandPreview}: ${project.title[lang]}`}
                                   className="group block w-full cursor-pointer rounded-xl border border-rule bg-stone/70 p-2 text-left"
                                 >
-                                  <span className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-lg border border-rule/80 bg-[#F4F6F4] p-2">
+                                  <span className="flex min-h-[196px] max-h-[268px] w-full items-center justify-center overflow-hidden rounded-lg border border-rule/80 bg-[#F4F6F4] p-2">
                                     <img
                                       src={previewSrc}
                                       alt={project.title[lang]}
@@ -928,7 +889,7 @@ export default function App() {
                                           [project.id]: true,
                                         }))
                                       }
-                                      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                                      className="max-h-[252px] w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                                     />
                                   </span>
                                   <span className="mt-2 flex items-center justify-end gap-1.5 px-1 text-xs font-medium text-muted transition-colors group-hover:text-pine">
@@ -1045,7 +1006,7 @@ export default function App() {
           {/* Education, Activities, Skills, Certificates */}
           <section
             id="background"
-            className="scroll-mt-24 border-b border-rule py-14 sm:scroll-mt-[59px] md:py-20 space-y-12"
+            className="scroll-mt-28 border-b border-rule py-14 sm:scroll-mt-[59px] md:py-20 space-y-12"
           >
             <h2 style={DISPLAY_FONT} className={H2_CLASS}>
               {t.backgroundHeading}
@@ -1203,7 +1164,7 @@ export default function App() {
           {/* Contact */}
           <section
             id="contact"
-            className="scroll-mt-24 py-14 sm:scroll-mt-[59px] md:py-20"
+            className="scroll-mt-28 py-14 sm:scroll-mt-[59px] md:py-20"
           >
             <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
               <div className="md:col-span-7 space-y-6 max-w-[58ch]">
@@ -1298,7 +1259,7 @@ export default function App() {
                     <button
                       type="submit"
                       disabled={formState.status === 'sending'}
-                      className="inline-flex items-center justify-center rounded-lg bg-pine px-5 py-2.5 text-sm font-medium text-paper hover:bg-ink disabled:opacity-60 transition-colors cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-pine px-5 py-2.5 text-sm font-medium text-paper hover:bg-ink disabled:opacity-60 transition-colors cursor-pointer"
                     >
                       {formState.status === 'sending'
                         ? t.formSending
@@ -1340,28 +1301,10 @@ export default function App() {
               </div>
 
               <div className="md:col-span-5 space-y-5 md:pl-8 md:border-l md:border-rule">
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href={`mailto:${PROFILE.email}`}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-rule bg-card px-4 py-2 text-sm font-medium text-ink hover:border-pine hover:text-pine transition-colors"
-                  >
-                    <Mail className="size-3.5 text-muted" aria-hidden="true" />
-                    <span>{t.sendEmail}</span>
-                  </a>
-                  <CopyEmailButton
-                    copied={copied}
-                    onCopy={handleCopyEmail}
-                    label={t.copyEmail}
-                    copiedLabel={t.copied}
-                    idPrefix="contact"
-                    className="inline-flex items-center gap-2 rounded-lg border border-rule bg-stone/75 px-4 py-2 text-sm font-medium text-ink hover:bg-stone transition-colors cursor-pointer"
-                  />
-                </div>
-
-                <h3 className="pt-1 text-sm font-semibold text-muted">
+                <h3 className="text-sm font-semibold text-muted">
                   {t.linksLabel}
                 </h3>
-                <ul className="space-y-2.5 text-sm font-medium">
+                <ul className="space-y-1 text-sm font-medium">
                   <ContactLink
                     href={`mailto:${PROFILE.email}`}
                     icon={<MailIcon />}
@@ -1390,6 +1333,24 @@ export default function App() {
                     accent
                   />
                 </ul>
+
+                <div className="flex flex-wrap items-center gap-3 border-t border-rule pt-5">
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-rule bg-card px-4 py-2 text-sm font-medium text-ink hover:border-pine hover:text-pine transition-colors"
+                  >
+                    <Mail className="size-3.5 text-muted" aria-hidden="true" />
+                    <span>{t.sendEmail}</span>
+                  </a>
+                  <CopyEmailButton
+                    copied={copied}
+                    onCopy={handleCopyEmail}
+                    label={t.copyEmail}
+                    copiedLabel={t.copied}
+                    idPrefix="contact"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-rule bg-stone/75 px-4 py-2 text-sm font-medium text-ink hover:bg-stone transition-colors cursor-pointer"
+                  />
+                </div>
               </div>
             </div>
           </section>
