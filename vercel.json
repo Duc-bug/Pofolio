@@ -1,0 +1,22 @@
+{
+  "headers": [
+    {
+      "source": "/(portrait-pixel\\.webp|og-image\\.png|favicon\\.ico|favicon-32x32\\.png|apple-touch-icon\\.png|icon-192\\.png|icon-512\\.png)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/previews/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    }
+  ]
+}

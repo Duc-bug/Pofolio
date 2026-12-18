@@ -150,8 +150,8 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       en: 'The 310,647 field images contained nearly 25% near-duplicate angles, risking data leakage across train and evaluation splits.',
     },
     solution: {
-      vi: 'Trích xuất đặc trưng 768 chiều bằng BioCLIP 2 (ViT-L/14), áp dụng 2-view flip TTA và gom cụm Union-Find với ngưỡng tương đồng cosine ≥ 0,95.',
-      en: 'Extracted 768-dim embeddings with BioCLIP 2 (ViT-L/14), 2-view flip TTA, and Union-Find clustering at cosine similarity ≥ 0.95.',
+      vi: 'Trích xuất đặc trưng 768 chiều bằng BioCLIP 2 (ViT-L/14), áp dụng 2-view flip TTA và gom cụm Union-Find với ngưỡng tương đồng cosine ≥\u00A00,95.',
+      en: 'Extracted 768-dim embeddings with BioCLIP 2 (ViT-L/14), 2-view flip TTA, and Union-Find clustering at cosine similarity ≥\u00A00.95.',
     },
     outcome: {
       vi: 'Độ chính xác Top-1 đạt 88,17% trên 253.260 cụm độc lập, đảm bảo 0 cặp trùng nằm khác tập.',
@@ -216,8 +216,8 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       en: 'Manual lab attendance tracking was slow, lacked location verification, and required tedious spreadsheet reporting.',
     },
     solution: {
-      vi: 'Tích hợp quét mã vạch Code 128 và QR Code (jsbarcode / html5-qrcode) kèm chữ ký xác thực HMAC-SHA256, định vị GPS Haversine bán kính 300 m, gửi email qua Brevo API và tự động xuất báo cáo Excel (SheetJS).',
-      en: 'Implemented Code 128 barcode & QR check-in (jsbarcode / html5-qrcode) signed with HMAC-SHA256, 300 m Haversine GPS validation, Brevo API email delivery, and automated Excel exports (SheetJS).',
+      vi: 'Tích hợp quét mã vạch Code 128 và QR Code (jsbarcode / html5-qrcode) kèm chữ ký xác thực HMAC-SHA256, định vị GPS Haversine bán kính 300\u00A0m, gửi email qua Brevo API và tự động xuất báo cáo Excel (SheetJS).',
+      en: 'Implemented Code 128 barcode & QR check-in (jsbarcode / html5-qrcode) signed with HMAC-SHA256, 300\u00A0m Haversine GPS validation, Brevo API email delivery, and automated Excel exports (SheetJS).',
     },
     outcome: {
       vi: 'Đang chạy ổn định trên môi trường production (Vercel + Neon Serverless PostgreSQL).',
@@ -414,7 +414,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
 
 export const UI_COPY = {
   vi: {
-    pageTitle: 'Nguyễn Thiện Đức | Trí tuệ Nhân tạo & Kỹ thuật Dữ liệu',
+    pageTitle: 'Nguyễn Thiện Đức | AI & Dữ liệu',
     skipToContent: 'Chuyển tới nội dung chính',
     navProjects: 'Dự án',
     navBackground: 'Hồ sơ',
@@ -471,7 +471,7 @@ export const UI_COPY = {
     cvLinkLabel: 'Xem CV (Google Drive)',
   },
   en: {
-    pageTitle: 'Nguyễn Thiện Đức | AI & Data Engineering',
+    pageTitle: 'Nguyễn Thiện Đức | AI & Data',
     skipToContent: 'Skip to main content',
     navProjects: 'Projects',
     navBackground: 'Background',

@@ -7,7 +7,15 @@ import {
   type ReactNode,
 } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { ArrowUpRight, Check, Copy, Expand, ImageOff, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  Expand,
+  ImageOff,
+  Mail,
+  X,
+} from 'lucide-react';
 import { TypoAvatar } from './components/TypoAvatar';
 import {
   ACTIVITIES,
@@ -84,8 +92,24 @@ function MailIcon() {
   return (
     <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
       <path
+        fill="#4285F4"
+        d="M2 9v9.2c0 .99.81 1.8 1.8 1.8H6.5v-7.625L2 9Z"
+      />
+      <path
+        fill="#34A853"
+        d="M17.5 12.375V20h2.7c.99 0 1.8-.81 1.8-1.8V9l-4.5 3.375Z"
+      />
+      <path
         fill="#EA4335"
-        d="M20 18h-2V9.25L12 13.75 6 9.25V18H4V6h1.2l6.8 5.1L18.8 6H20z"
+        d="M6.5 12.375v-6L12 10.5l5.5-4.125v6L12 16.5l-5.5-4.125Z"
+      />
+      <path
+        fill="#C5221F"
+        d="M2 7.25C2 5.35 4.1 4.6 5.3 5.5l1.2.875v6L2 9V7.25Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M22 7.25C22 5.35 19.9 4.6 18.7 5.5l-1.2.875v6L22 9V7.25Z"
       />
     </svg>
   );
@@ -123,7 +147,7 @@ function FacebookIcon() {
 
 function DriveIcon() {
   return (
-    <svg viewBox="0 0 87.3 78" className="size-4" aria-hidden="true">
+    <svg viewBox="0 -4.65 87.3 87.3" className="size-4" aria-hidden="true">
       <path
         d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z"
         fill="#0066da"
@@ -180,7 +204,6 @@ function ContactLink({
           {icon}
         </span>
         <span>{label}</span>
-        {external && <ArrowUpRight className={ARROW_CLASS} aria-hidden="true" />}
       </a>
     </li>
   );
@@ -496,7 +519,7 @@ export default function App() {
 
         {/* Sticky Header */}
         <header className="sticky top-0 z-40 border-b border-rule bg-paper/92 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-[1060px] items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+          <div className="mx-auto flex max-w-[1060px] items-center justify-between gap-4 px-5 py-2.5 sm:px-8 sm:py-3.5">
             <a
               href="#top"
               style={DISPLAY_FONT}
@@ -542,10 +565,10 @@ export default function App() {
                 href={PROFILE.cvUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-rule bg-card px-2.5 py-1 text-xs font-semibold text-ink hover:border-pine hover:text-pine transition-colors"
+                className="group hidden sm:inline-flex items-center gap-1 py-1 text-sm font-medium text-muted hover:text-pine transition-colors"
               >
                 <span>{t.headerCv}</span>
-                <ArrowUpRight className="size-3" aria-hidden="true" />
+                <ArrowUpRight className={ARROW_CLASS} aria-hidden="true" />
               </a>
 
               <div
@@ -596,7 +619,7 @@ export default function App() {
                   key={item.id}
                   href={`#${item.id}`}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`inline-flex min-h-[40px] items-center ${
+                  className={`inline-flex min-h-[36px] items-center ${
                     isActive ? 'text-pine font-semibold' : 'hover:text-ink'
                   }`}
                 >
@@ -632,7 +655,7 @@ export default function App() {
                 transition={{ duration: 0.42, delay: 0.06, ease: EASE_OUT }}
                 className="space-y-1.5 self-center md:space-y-2.5 md:self-end"
               >
-                <p className="text-sm font-semibold text-pine">
+                <p className="text-xs font-semibold text-pine sm:text-sm">
                   {PROFILE.role[lang]}
                 </p>
                 <h1
@@ -701,7 +724,7 @@ export default function App() {
                   </dt>
                   <dd
                     style={DISPLAY_FONT}
-                    className="mt-1 text-base font-bold text-ink sm:text-lg"
+                    className="mt-1 text-[0.9375rem] font-bold text-ink sm:text-lg"
                   >
                     {fact.value[lang]}
                   </dd>
@@ -716,7 +739,7 @@ export default function App() {
           {/* Selected Projects */}
           <section
             id="projects"
-            className="scroll-mt-28 border-b border-rule py-14 sm:scroll-mt-16 md:py-20 space-y-12"
+            className="scroll-mt-24 border-b border-rule py-14 sm:scroll-mt-[59px] md:py-20 space-y-12"
           >
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
               <div className="space-y-2 max-w-[58ch]">
@@ -778,7 +801,7 @@ export default function App() {
                       return (
                         <motion.article
                           key={project.id}
-                          layout
+                          layout="position"
                           initial={{ opacity: 0, y: 12 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, scale: 0.98 }}
@@ -798,7 +821,7 @@ export default function App() {
                                   {project.year}
                                 </span>
                                 {project.role && (
-                                  <span className="text-sm font-medium text-pine">
+                                  <span className="border-l border-rule pl-3 text-sm font-medium text-pine">
                                     {project.role[lang]}
                                   </span>
                                 )}
@@ -880,7 +903,7 @@ export default function App() {
                                   aria-label={`${t.expandPreview}: ${project.title[lang]}`}
                                   className="group block w-full cursor-pointer rounded-xl border border-rule bg-stone/70 p-2 text-left"
                                 >
-                                  <span className="block overflow-hidden rounded-lg border border-rule/80 bg-card">
+                                  <span className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-lg border border-rule/80 bg-[#F4F6F4] p-2">
                                     <img
                                       src={previewSrc}
                                       alt={project.title[lang]}
@@ -892,7 +915,7 @@ export default function App() {
                                           [project.id]: true,
                                         }))
                                       }
-                                      className="h-auto max-h-[22rem] w-full object-contain object-top"
+                                      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                                     />
                                   </span>
                                   <span className="mt-2 flex items-center justify-end gap-1.5 px-1 text-xs font-medium text-muted transition-colors group-hover:text-pine">
@@ -959,17 +982,17 @@ export default function App() {
                 <h3 className="text-sm font-semibold text-muted">
                   {t.otherLabel}
                 </h3>
-                <div className="grid grid-cols-1 border-b border-rule md:grid-cols-2 md:gap-x-10">
+                <div className="grid grid-cols-1 md:grid-cols-2 md:gap-x-10">
                   <AnimatePresence mode="popLayout">
                     {visibleOther.map((project) => (
                       <motion.article
                         key={project.id}
-                        layout
+                        layout="position"
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.24, ease: EASE_OUT }}
-                        className="flex flex-col justify-between gap-4 border-t border-rule py-5 md:[&:nth-last-child(-n+2):nth-child(even)]:border-b-0"
+                        className="flex flex-col justify-between gap-4 border-b border-rule py-5 first:border-t md:[&:nth-child(-n+2)]:border-t"
                       >
                         <div className="space-y-2">
                           <div className="flex items-baseline justify-between gap-3">
@@ -1009,7 +1032,7 @@ export default function App() {
           {/* Education, Activities, Skills, Certificates */}
           <section
             id="background"
-            className="scroll-mt-28 border-b border-rule py-14 sm:scroll-mt-16 md:py-20 space-y-12"
+            className="scroll-mt-24 border-b border-rule py-14 sm:scroll-mt-[59px] md:py-20 space-y-12"
           >
             <h2 style={DISPLAY_FONT} className={H2_CLASS}>
               {t.backgroundHeading}
@@ -1144,7 +1167,7 @@ export default function App() {
               <h3 className="md:col-span-4 text-sm font-semibold text-muted">
                 {t.certificatesHeading}
               </h3>
-              <div className="md:col-span-8 max-w-[62ch] divide-y divide-rule">
+              <div className="md:col-span-8 divide-y divide-rule">
                 {CERTIFICATES.map((group) => (
                   <div
                     key={group.year}
@@ -1167,7 +1190,7 @@ export default function App() {
           {/* Contact */}
           <section
             id="contact"
-            className="scroll-mt-28 py-14 sm:scroll-mt-16 md:py-20"
+            className="scroll-mt-24 py-14 sm:scroll-mt-[59px] md:py-20"
           >
             <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
               <div className="md:col-span-7 space-y-6 max-w-[58ch]">
@@ -1307,9 +1330,10 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-3">
                   <a
                     href={`mailto:${PROFILE.email}`}
-                    className="inline-flex items-center justify-center rounded-lg border border-rule bg-card px-4 py-2 text-sm font-medium text-ink hover:border-pine hover:text-pine transition-colors"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-rule bg-card px-4 py-2 text-sm font-medium text-ink hover:border-pine hover:text-pine transition-colors"
                   >
-                    {t.sendEmail}
+                    <Mail className="size-3.5 text-muted" aria-hidden="true" />
+                    <span>{t.sendEmail}</span>
                   </a>
                   <CopyEmailButton
                     copied={copied}
