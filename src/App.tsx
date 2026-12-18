@@ -523,9 +523,22 @@ export default function App() {
             <a
               href="#top"
               style={DISPLAY_FONT}
-              className="text-lg font-bold tracking-tight text-ink hover:text-pine transition-colors"
+              aria-label={
+                lang === 'vi'
+                  ? 'Portfolio — Về đầu trang'
+                  : 'Portfolio — Back to top'
+              }
+              className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-ink hover:text-pine transition-colors"
             >
-              {PROFILE.name}
+              <img
+                src="/favicon-32x32.png?v=2"
+                alt=""
+                width={24}
+                height={24}
+                aria-hidden="true"
+                className="size-6 rounded-md"
+              />
+              <span>Portfolio</span>
             </a>
 
             <div className="flex items-center gap-3 sm:gap-6">
