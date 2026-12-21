@@ -1,23 +1,20 @@
-# Nguyễn Thiện Đức — Personal Portfolio
+# Nguyễn Thiện Đức — Portfolio Cá Nhân
 
-Portfolio cá nhân tổng hợp các dự án về **Trí tuệ Nhân tạo (AI)**, **Thị giác Máy tính**, **Kỹ thuật Dữ liệu** và **Phát triển Web**.
+Xin chào, mình là **Nguyễn Thiện Đức**, sinh viên ngành **Công nghệ Thông tin** (chuyên ngành **Trí tuệ Nhân tạo**) tại **Trường Đại học Văn Lang**.
 
-> **Xem đầy đủ hồ sơ, dự án, học vấn, chứng chỉ và thông tin liên hệ tại trang web:**  
+Mình tập trung tìm hiểu và xây dựng các sản phẩm thực tế trong mảng **Trí tuệ Nhân tạo (AI)**, **Thị giác Máy tính**, **Kỹ thuật Dữ liệu** và **Ứng dụng Web**, đồng thời đang tìm kiếm cơ hội thực tập ở vị trí **AI / Data Engineer**.
+
+> **Xem đầy đủ hồ sơ, dự án tiêu biểu, học vấn, chứng chỉ, CV và thông tin liên hệ tại trang web:**  
 > **[https://pofolio-mu.vercel.app](https://pofolio-mu.vercel.app)**
 
 ---
 
-## Điểm nổi bật
+## Giới thiệu nhanh
 
-- **Song ngữ Việt / Anh (`VI / EN`)**: Chuyển đổi ngôn ngữ trực tiếp trên toàn bộ giao diện và tự lưu lựa chọn.
-- **Trình bày dự án có cấu trúc**: Phân loại theo **AI & Dữ liệu** / **Web & Ứng dụng**, tách rõ *Bài toán → Kỹ thuật → Kết quả*, kèm ảnh giao diện thực tế và liên kết mã nguồn / bản chạy thử.
-- **Thiết kế tối giản & chuyển động mượt**: Typography hỗ trợ đầy đủ tiếng Việt (`Source Serif 4` + `Be Vietnam Pro`), kết hợp hiệu ứng phản hồi nhẹ nhàng với `Motion`.
-- **Tự động cập nhật**: Mọi chỉnh sửa đẩy lên nhánh `main` đều được build và deploy tự động lên **Vercel**.
+- **Định hướng:** Trí tuệ Nhân tạo, Thị giác Máy tính và Kỹ thuật Dữ liệu.
+- **Nội dung trên trang web:** Tổng hợp các dự án cá nhân và đồ án tiêu biểu, quá trình học tập, hoạt động ngoại khóa, chứng chỉ và biểu mẫu liên hệ trực tiếp.
+- **Ngôn ngữ:** Hỗ trợ đầy đủ cả **Tiếng Việt** và **Tiếng Anh**.
 
 ---
 
-## Công nghệ sử dụng
-
-- **Frontend:** React 19, TypeScript, Tailwind CSS v4
-- **Animation & Icons:** Motion (`motion/react`), Lucide React
-- **Build & Hosting:** Vite 6, Vercel
+Nếu anh/chị muốn xem chi tiết từng dự án, tải CV hoặc trao đổi về cơ hội thực tập và hợp tác, vui lòng ghé qua trang web tại [pofolio-mu.vercel.app](https://pofolio-mu.vercel.app).
