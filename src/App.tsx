@@ -49,8 +49,12 @@ const FOCUSABLE =
 
 function getInitialLang(): Lang {
   if (typeof window === 'undefined') return 'vi';
-  const saved = window.localStorage.getItem(STORAGE_KEY);
-  return saved === 'en' ? 'en' : 'vi';
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    return saved === 'en' ? 'en' : 'vi';
+  } catch {
+    return 'vi';
+  }
 }
 
 function ProjectLinks({
@@ -1305,6 +1309,8 @@ export default function App() {
                       </AnimatePresence>
                     </div>
                   </div>
+
+                  <p className="text-xs text-muted">{t.formPrivacyNote}</p>
                 </form>
               </div>
 

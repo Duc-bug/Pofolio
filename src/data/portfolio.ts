@@ -66,7 +66,7 @@ export const PROFILE = {
   githubUrl: 'https://github.com/Duc-bug',
   linkedinUrl: 'https://www.linkedin.com/in/thienduc07/',
   facebookUrl: 'https://www.facebook.com/RgB341/',
-  cvUrl: 'https://tinyurl.com/3bj8a92r',
+  cvUrl: 'https://drive.google.com/drive/folders/1USDsGAV1EJP0krmkUm2NBHNnD9_WBYcU?usp=sharing',
 };
 
 export const QUICK_FACTS: QuickFact[] = [
@@ -469,6 +469,8 @@ export const UI_COPY = {
     sendEmail: 'Gửi email trực tiếp',
     linksLabel: 'Hồ sơ & liên kết',
     cvLinkLabel: 'Xem CV (Google Drive)',
+    formPrivacyNote:
+      'Thông tin chỉ dùng để phản hồi qua email, không lưu cookie hay theo dõi.',
   },
   en: {
     pageTitle: 'Portfolio | AI & Data',
@@ -526,5 +528,7 @@ export const UI_COPY = {
     sendEmail: 'Send email',
     linksLabel: 'Profiles & CV',
     cvLinkLabel: 'CV (Google Drive)',
+    formPrivacyNote:
+      'Your details are sent via email solely to reply—no cookies or tracking.',
   },
 } as const;

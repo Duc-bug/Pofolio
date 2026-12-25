@@ -53,7 +53,11 @@ async function runTests() {
       await handler(
         {
           method: 'POST',
-          headers: { 'x-forwarded-for': '10.0.0.1' },
+          headers: {
+            'content-type': 'application/json',
+            origin: 'https://pofolio-mu.vercel.app',
+            'x-forwarded-for': '10.0.0.1',
+          },
           body: {
             name: 'HR Tester',
             email: 'not-an-email',
@@ -72,7 +76,11 @@ async function runTests() {
       await handler(
         {
           method: 'POST',
-          headers: { 'x-forwarded-for': '10.0.0.2' },
+          headers: {
+            'content-type': 'application/json',
+            origin: 'https://pofolio-mu.vercel.app',
+            'x-forwarded-for': '10.0.0.2',
+          },
           body: {
             name: 'HR Tester',
             email: 'hr@company.com',
@@ -100,7 +108,11 @@ async function runTests() {
       await handler(
         {
           method: 'POST',
-          headers: { 'x-forwarded-for': '10.0.0.3' },
+          headers: {
+            'content-type': 'application/json',
+            origin: 'https://pofolio-mu.vercel.app',
+            'x-forwarded-for': '10.0.0.3',
+          },
           body: {
             name: 'Bot',
             email: 'bot@spam.test',
@@ -122,7 +134,11 @@ async function runTests() {
       await handler(
         {
           method: 'POST',
-          headers: { 'x-forwarded-for': '10.0.0.4' },
+          headers: {
+            'content-type': 'application/json',
+            origin: 'https://pofolio-mu.vercel.app',
+            'x-forwarded-for': '10.0.0.4',
+          },
           body: {
             name: 'Recruiter',
             email: 'recruiter@tech.vn',
@@ -158,7 +174,11 @@ async function runTests() {
       await handler(
         {
           method: 'POST',
-          headers: { 'x-forwarded-for': '10.0.0.5' },
+          headers: {
+            'content-type': 'application/json',
+            origin: 'https://pofolio-mu.vercel.app',
+            'x-forwarded-for': '10.0.0.5',
+          },
           body: {
             name: 'Minh Anh',
             email: 'minhanh@example.com',
@@ -181,7 +201,172 @@ async function runTests() {
       assert.ok(!html.includes('<script>'));
     }
 
-    console.log('All 5 contact API tests passed.');
+    // 6. Content-Type: text/plain returns 415 UNSUPPORTED_MEDIA_TYPE
+    {
+      const mock = createMockRes();
+      await handler(
+        {
+          method: 'POST',
+          headers: {
+            'content-type': 'text/plain',
+            origin: 'https://pofolio-mu.vercel.app',
+            'x-forwarded-for': '10.0.0.6',
+          },
+          body: JSON.stringify({
+            name: 'Tester',
+            email: 'tester@example.com',
+            message: 'Valid message body here.',
+          }),
+        },
+        mock.res
+      );
+      assert.equal(mock.getStatus(), 415);
+      assert.deepEqual(mock.getJson(), { error: 'UNSUPPORTED_MEDIA_TYPE' });
+    }
+
+    // 7. Cross-origin Origin header returns 403 FORBIDDEN_ORIGIN
+    {
+      const mock = createMockRes();
+      await handler(
+        {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            origin: 'https://evil.example',
+            'x-forwarded-for': '10.0.0.7',
+          },
+          body: {
+            name: 'Tester',
+            email: 'tester@example.com',
+            message: 'Valid message body here.',
+          },
+        },
+        mock.res
+      );
+      assert.equal(mock.getStatus(), 403);
+      assert.deepEqual(mock.getJson(), { error: 'FORBIDDEN_ORIGIN' });
+    }
+
+    // 8. Sec-Fetch-Site: cross-site returns 403 FORBIDDEN_ORIGIN
+    {
+      const mock = createMockRes();
+      await handler(
+        {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            origin: 'https://pofolio-mu.vercel.app',
+            'sec-fetch-site': 'cross-site',
+            'x-forwarded-for': '10.0.0.8',
+          },
+          body: {
+            name: 'Tester',
+            email: 'tester@example.com',
+            message: 'Valid message body here.',
+          },
+        },
+        mock.res
+      );
+      assert.equal(mock.getStatus(), 403);
+      assert.deepEqual(mock.getJson(), { error: 'FORBIDDEN_ORIGIN' });
+    }
+
+    // 9. CRLF/control chars in name returns 400 INVALID_INPUT (field: 'name')
+    {
+      const mock = createMockRes();
+      await handler(
+        {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            origin: 'https://pofolio-mu.vercel.app',
+            'x-forwarded-for': '10.0.0.9',
+          },
+          body: {
+            name: 'Alice\r\nBcc: x@y.z',
+            email: 'alice@example.com',
+            message: 'Valid message body here.',
+          },
+        },
+        mock.res
+      );
+      assert.equal(mock.getStatus(), 400);
+      assert.deepEqual(mock.getJson(), {
+        error: 'INVALID_INPUT',
+        field: 'name',
+      });
+    }
+
+    // 10. Oversized string body (> 10000 chars) returns 413 PAYLOAD_TOO_LARGE
+    {
+      const mock = createMockRes();
+      await handler(
+        {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            origin: 'https://pofolio-mu.vercel.app',
+            'x-forwarded-for': '10.0.0.10',
+          },
+          body: 'a'.repeat(10_001),
+        },
+        mock.res
+      );
+      assert.equal(mock.getStatus(), 413);
+      assert.deepEqual(mock.getJson(), { error: 'PAYLOAD_TOO_LARGE' });
+    }
+
+    // 11. Rate limit returns 429 RATE_LIMITED on 6th request from same x-vercel-forwarded-for IP
+    {
+      process.env.BREVO_API_KEY = 'test-brevo-key';
+      globalThis.fetch = (async () =>
+        new Response(JSON.stringify({ messageId: 'msg-rl' }), {
+          status: 201,
+        })) as typeof fetch;
+
+      for (let i = 0; i < 5; i++) {
+        const mock = createMockRes();
+        await handler(
+          {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              origin: 'https://pofolio-mu.vercel.app',
+              'x-vercel-forwarded-for': '10.0.0.99',
+            },
+            body: {
+              name: 'Rate Tester',
+              email: 'rate@example.com',
+              message: `Rate limit probe message #${i + 1}.`,
+            },
+          },
+          mock.res
+        );
+        assert.equal(mock.getStatus(), 200);
+      }
+
+      const blocked = createMockRes();
+      await handler(
+        {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            origin: 'https://pofolio-mu.vercel.app',
+            'x-vercel-forwarded-for': '10.0.0.99',
+          },
+          body: {
+            name: 'Rate Tester',
+            email: 'rate@example.com',
+            message: 'Sixth message should be rate limited.',
+          },
+        },
+        blocked.res
+      );
+      assert.equal(blocked.getStatus(), 429);
+      assert.deepEqual(blocked.getJson(), { error: 'RATE_LIMITED' });
+    }
+
+    console.log('All 11 contact API tests passed.');
   } finally {
     globalThis.fetch = originalFetch;
     if (originalKey === undefined) {

@@ -11,8 +11,12 @@ export interface ApiResponse {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CONTROL_CHAR_RE = /[\r\n\x00-\x1F\x7F]/;
+const MAX_BODY_CHARS = 10_000;
+const MAX_IP_BUCKETS = 500;
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 5;
+const PRIMARY_ORIGIN = 'https://pofolio-mu.vercel.app';
 
 // shortcut: in-memory rate limit resets on cold starts, upgrade to Upstash Redis if spam grows
 const ipBuckets = new Map<string, number[]>();
@@ -26,18 +30,80 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function getClientIp(headers: ApiRequest['headers']): string {
-  const raw = headers['x-forwarded-for'] ?? headers['x-real-ip'];
-  if (Array.isArray(raw)) {
-    return raw[0]?.split(',')[0]?.trim() || 'unknown';
+function getHeader(
+  headers: ApiRequest['headers'],
+  name: string
+): string | undefined {
+  const target = name.toLowerCase();
+  for (const key of Object.keys(headers)) {
+    if (key.toLowerCase() !== target) continue;
+    const raw = headers[key];
+    const value = Array.isArray(raw) ? raw[0] : raw;
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      return trimmed.length > 0 ? trimmed : undefined;
+    }
+    return undefined;
   }
-  if (typeof raw === 'string') {
+  return undefined;
+}
+
+function isAllowedOrigin(headers: ApiRequest['headers']): boolean {
+  const secFetchSite = getHeader(headers, 'sec-fetch-site')?.toLowerCase();
+  if (secFetchSite === 'cross-site') return false;
+
+  const origin = getHeader(headers, 'origin');
+  if (!origin) return true;
+
+  const normalizedOrigin = origin.replace(/\/+$/, '').toLowerCase();
+  if (normalizedOrigin === PRIMARY_ORIGIN) return true;
+
+  const host = getHeader(headers, 'host')?.toLowerCase();
+  if (host && normalizedOrigin === `https://${host}`) return true;
+
+  const vercelUrl = process.env.VERCEL_URL?.trim().toLowerCase();
+  if (vercelUrl && normalizedOrigin === `https://${vercelUrl}`) return true;
+
+  const extraOrigins = process.env.ALLOWED_ORIGINS?.split(',') ?? [];
+  for (const entry of extraOrigins) {
+    const normalized = entry.trim().replace(/\/+$/, '').toLowerCase();
+    if (normalized && normalizedOrigin === normalized) return true;
+  }
+
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    !process.env.VERCEL &&
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalizedOrigin)
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+function getClientIp(headers: ApiRequest['headers']): string {
+  const raw =
+    getHeader(headers, 'x-vercel-forwarded-for') ??
+    getHeader(headers, 'x-real-ip') ??
+    getHeader(headers, 'x-forwarded-for');
+  if (raw) {
     return raw.split(',')[0]?.trim() || 'unknown';
   }
   return 'unknown';
 }
 
 function isRateLimited(ip: string, now: number): boolean {
+  if (ipBuckets.size > MAX_IP_BUCKETS) {
+    for (const [key, timestamps] of ipBuckets) {
+      const active = timestamps.filter((ts) => now - ts < WINDOW_MS);
+      if (active.length === 0) {
+        ipBuckets.delete(key);
+      } else {
+        ipBuckets.set(key, active);
+      }
+    }
+  }
+
   const recent = (ipBuckets.get(ip) ?? []).filter((ts) => now - ts < WINDOW_MS);
   if (recent.length >= MAX_REQUESTS_PER_WINDOW) {
     ipBuckets.set(ip, recent);
@@ -71,6 +137,19 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(405).json({ error: 'METHOD_NOT_ALLOWED' });
   }
 
+  if (!isAllowedOrigin(req.headers)) {
+    return res.status(403).json({ error: 'FORBIDDEN_ORIGIN' });
+  }
+
+  const contentType = getHeader(req.headers, 'content-type') ?? '';
+  if (!contentType.toLowerCase().startsWith('application/json')) {
+    return res.status(415).json({ error: 'UNSUPPORTED_MEDIA_TYPE' });
+  }
+
+  if (typeof req.body === 'string' && req.body.length > MAX_BODY_CHARS) {
+    return res.status(413).json({ error: 'PAYLOAD_TOO_LARGE' });
+  }
+
   const data = parseBody(req.body);
   if (!data) {
     return res.status(400).json({ error: 'INVALID_INPUT', field: 'body' });
@@ -85,10 +164,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const email = typeof data.email === 'string' ? data.email.trim() : '';
   const message = typeof data.message === 'string' ? data.message.trim() : '';
 
-  if (name.length < 2 || name.length > 100) {
+  if (name.length < 2 || name.length > 100 || CONTROL_CHAR_RE.test(name)) {
     return res.status(400).json({ error: 'INVALID_INPUT', field: 'name' });
   }
-  if (email.length > 160 || !EMAIL_RE.test(email)) {
+  if (
+    email.length > 160 ||
+    CONTROL_CHAR_RE.test(email) ||
+    !EMAIL_RE.test(email)
+  ) {
     return res.status(400).json({ error: 'INVALID_INPUT', field: 'email' });
   }
   if (message.length < 10 || message.length > 2500) {
@@ -143,8 +226,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     });
 
     if (!brevoResponse.ok) {
-      const errorText = await brevoResponse.text().catch(() => '');
-      console.error('Brevo API error:', brevoResponse.status, errorText);
+      console.error('Brevo API error:', brevoResponse.status);
       return res.status(502).json({ error: 'SEND_FAILED' });
     }
 
