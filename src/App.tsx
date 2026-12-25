@@ -281,10 +281,18 @@ export default function App() {
 
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scrollend', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => onScroll())
+        : null;
+    resizeObserver?.observe(document.body);
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scrollend', onScroll);
       window.removeEventListener('resize', onScroll);
+      resizeObserver?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
@@ -457,14 +465,14 @@ export default function App() {
   const errorField =
     formState.status === 'error' ? formState.field : undefined;
   const fieldClass =
-    'w-full rounded-lg border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-[#5B6B67] focus:border-pine focus:outline-none focus:ring-2 focus:ring-pine/20 transition-colors';
+    'w-full rounded-lg border bg-card px-3.5 py-2.5 text-sm text-ink placeholder:text-[#5B6B67] focus:border-pine focus:outline-none focus:ring-2 focus:ring-pine/20 transition-colors';
 
   function fieldProps(field: ContactField) {
     const invalid = errorField === field;
     return {
       'aria-invalid': invalid || undefined,
       'aria-describedby': invalid ? 'contact-form-status' : undefined,
-      className: `${fieldClass} ${invalid ? 'border-[#9B2C2C]' : 'border-field-border'}`,
+      className: `${fieldClass} ${invalid ? 'border-[#9B2C2C]' : 'border-field-border hover:border-pine/70'}`,
     };
   }
 
@@ -479,8 +487,8 @@ export default function App() {
         </a>
 
         {/* Sticky Header */}
-        <header className="sticky top-0 z-40 border-b border-rule bg-paper/92 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-[1060px] items-center justify-between gap-4 px-5 py-2.5 sm:px-8 sm:py-3.5">
+        <header className="sticky top-0 z-40 border-b border-rule bg-paper">
+          <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-5 py-2.5 sm:px-8 sm:py-3.5">
             <a
               href="#top"
               style={DISPLAY_FONT}
@@ -492,12 +500,12 @@ export default function App() {
               className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-ink hover:text-pine transition-colors"
             >
               <img
-                src="/favicon-32x32.png?v=2"
+                src="/logo.png?v=3"
                 alt=""
-                width={24}
-                height={24}
+                width={28}
+                height={28}
                 aria-hidden="true"
-                className="size-6 rounded-md"
+                className="size-7 rounded-lg"
               />
               <span>Portfolio</span>
             </a>
@@ -606,7 +614,7 @@ export default function App() {
 
         <main
           id="main-content"
-          className="mx-auto max-w-[1060px] px-5 sm:px-8"
+          className="mx-auto max-w-[1120px] px-5 sm:px-8"
         >
           {/* Hero + snapshot ledger */}
           <section
@@ -691,7 +699,7 @@ export default function App() {
               {QUICK_FACTS.map((fact) => (
                 <div
                   key={fact.label.en}
-                  className="border-rule px-4 py-4 max-lg:odd:pl-0 max-lg:even:border-l max-lg:[&:nth-child(n+3)]:border-t lg:first:pl-0 lg:[&:not(:first-child)]:border-l"
+                  className="border-rule px-3 py-3.5 sm:px-4 sm:py-4 max-lg:odd:pl-0 max-lg:even:pr-0 max-lg:even:border-l max-lg:[&:nth-child(n+3)]:border-t lg:first:pl-0 lg:[&:not(:first-child)]:border-l"
                 >
                   <dt className="text-xs font-medium text-muted">
                     {fact.label[lang]}
@@ -713,7 +721,7 @@ export default function App() {
           {/* Selected Projects */}
           <section
             id="projects"
-            className="scroll-mt-28 border-b border-rule py-14 sm:scroll-mt-[59px] md:py-20 space-y-12"
+            className="scroll-mt-[108px] border-b border-rule py-14 sm:scroll-mt-[67px] md:py-20 space-y-12"
           >
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
               <div className="space-y-2 max-w-[58ch]">
@@ -795,7 +803,7 @@ export default function App() {
                                   {project.year}
                                 </span>
                                 {project.role && (
-                                  <span className="border-l border-rule pl-3 text-sm font-medium text-pine">
+                                  <span className="text-sm font-medium text-pine sm:border-l sm:border-rule sm:pl-3">
                                     {project.role[lang]}
                                   </span>
                                 )}
@@ -814,7 +822,7 @@ export default function App() {
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
+                          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-center lg:gap-8">
                             <div className="space-y-4">
                               <dl className="space-y-3 text-sm leading-relaxed">
                                 {project.problem && (
@@ -877,7 +885,7 @@ export default function App() {
                                   aria-label={`${t.expandPreview}: ${project.title[lang]}`}
                                   className="group block w-full cursor-pointer rounded-xl border border-rule bg-stone/70 p-2 text-left"
                                 >
-                                  <span className="flex min-h-[196px] max-h-[268px] w-full items-center justify-center overflow-hidden rounded-lg border border-rule/80 bg-[#F4F6F4] p-2">
+                                  <span className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-lg border border-rule/80 bg-[#F4F6F4] p-2">
                                     <img
                                       src={previewSrc}
                                       alt={project.title[lang]}
@@ -889,7 +897,7 @@ export default function App() {
                                           [project.id]: true,
                                         }))
                                       }
-                                      className="max-h-[252px] w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                                      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                                     />
                                   </span>
                                   <span className="mt-2 flex items-center justify-end gap-1.5 px-1 text-xs font-medium text-muted transition-colors group-hover:text-pine">
@@ -966,7 +974,7 @@ export default function App() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.24, ease: EASE_OUT }}
-                        className="flex flex-col justify-between gap-4 border-b border-rule py-5 first:border-t md:[&:nth-child(-n+2)]:border-t"
+                        className="flex flex-col justify-between gap-4 border-b border-rule py-5 first:border-t md:[&:nth-child(-n+2)]:border-t md:last:odd:col-span-2"
                       >
                         <div className="space-y-2">
                           <div className="flex items-baseline justify-between gap-3">
@@ -980,7 +988,7 @@ export default function App() {
                               {project.year}
                             </span>
                           </div>
-                          <p className="text-sm leading-relaxed text-muted">
+                          <p className="max-w-[68ch] text-sm leading-relaxed text-muted">
                             {project.summary[lang]}
                           </p>
                         </div>
@@ -1006,7 +1014,7 @@ export default function App() {
           {/* Education, Activities, Skills, Certificates */}
           <section
             id="background"
-            className="scroll-mt-28 border-b border-rule py-14 sm:scroll-mt-[59px] md:py-20 space-y-12"
+            className="scroll-mt-[108px] border-b border-rule py-14 sm:scroll-mt-[67px] md:py-20 space-y-12"
           >
             <h2 style={DISPLAY_FONT} className={H2_CLASS}>
               {t.backgroundHeading}
@@ -1164,7 +1172,7 @@ export default function App() {
           {/* Contact */}
           <section
             id="contact"
-            className="scroll-mt-28 py-14 sm:scroll-mt-[59px] md:py-20"
+            className="scroll-mt-[108px] py-14 sm:scroll-mt-[67px] md:py-20"
           >
             <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
               <div className="md:col-span-7 space-y-6 max-w-[58ch]">
@@ -1180,7 +1188,7 @@ export default function App() {
                 <form
                   onSubmit={handleContactSubmit}
                   noValidate
-                  className="rounded-2xl border border-rule bg-card p-5 sm:p-6 space-y-4"
+                  className="rounded-2xl border border-[#C5CEC7] bg-card p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(19,32,30,0.04)]"
                 >
                   {/* Honeypot field for bot filtering */}
                   <input
@@ -1356,8 +1364,8 @@ export default function App() {
           </section>
         </main>
 
-        <footer className="border-t border-rule py-8">
-          <div className="mx-auto flex max-w-[1060px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 text-sm text-muted sm:px-8">
+        <footer className="border-t border-rule py-6 sm:py-8">
+          <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 text-sm text-muted sm:px-8">
             <p>© 2026 {PROFILE.name}</p>
             <nav
               aria-label="Footer"
@@ -1367,7 +1375,7 @@ export default function App() {
                 href={PROFILE.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-pine hover:underline underline-offset-4 transition-colors"
+                className="inline-flex min-h-[44px] items-center hover:text-pine hover:underline underline-offset-4 transition-colors"
               >
                 GitHub
               </a>
@@ -1375,13 +1383,13 @@ export default function App() {
                 href={PROFILE.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-pine hover:underline underline-offset-4 transition-colors"
+                className="inline-flex min-h-[44px] items-center hover:text-pine hover:underline underline-offset-4 transition-colors"
               >
                 LinkedIn
               </a>
               <a
                 href={`mailto:${PROFILE.email}`}
-                className="hover:text-pine hover:underline underline-offset-4 transition-colors"
+                className="inline-flex min-h-[44px] items-center hover:text-pine hover:underline underline-offset-4 transition-colors"
               >
                 Email
               </a>
