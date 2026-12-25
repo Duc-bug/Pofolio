@@ -500,7 +500,7 @@ export default function App() {
               className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-ink hover:text-pine transition-colors"
             >
               <img
-                src="/logo.png?v=3"
+                src="/logo.svg?v=4"
                 alt=""
                 width={28}
                 height={28}

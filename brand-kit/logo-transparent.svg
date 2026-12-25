@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Nguyễn Thiện Đức — Brand Logo (Transparent)">
+  <path fill="#122026" d="M64 56 H128 C176.8 56 204 86.2 204 128 C204 138.2 201.9 147.8 198.2 156.4 L172 141 C173.3 136.9 174 132.5 174 128 C174 101.6 156.4 84 126 84 H94 V178 L64 200 Z" />
+  <path fill="#122026" d="M108 172 H132 C145.6 172 156.5 167.7 164.2 159.4 L189.2 175 C175.6 191.2 154.9 200 130 200 H78 Z" />
+  <circle cx="132" cy="128" r="19" fill="#2DD4BF" />
+</svg>
